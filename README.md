@@ -175,17 +175,22 @@ to 6.8, VA 15.4 to 12.9.
   censored violations under the gate, which made the diffraction gain
   keepable.
 
-## What the diagnostics found (B30 to B39, B35)
+## What the diagnostics found (B30 to B41, B35)
 
 None of these changed a score.
 
-- **R1:** 707 predicts too much loss on gentle open paths. Almost all of
-  the excess comes from the cascade's secondary edges, which are mostly
-  separate obstacles that the method counts by design (B36 to B39). So
-  there's no defect to repair.
+- **R1:** 707 predicts too much loss on gentle open paths. The
+  cascade's secondary edges are mostly separate obstacles that the method
+  counts by design (B36 to B39), and their summed loss is close to
+  Vogler's exact coupled knife-edge loss on two-edge rows (unresolved on
+  three-edge rows, B40). The part with no knife-edge counterpart is
+  ITU-R P.526-11's empirical correction C, which run 708 shows R2 needs
+  and R1 doesn't. So there's no defect to repair.
 - **R2,** where 707's error is largest: paths with tree canopy reaching
   into the first Fresnel zone have more loss than 707 predicts (B38, B39).
-  That's one site, so it's a lead, not a finding.
+  That's one site, and stock ITM shows the same slope. The lead is
+  closed: the one sourced form (a canopy surface profile) was already
+  rejected as 1806 (Nick, 2026-12-01).
 - **R4 grove** (B35, an outside check): at the tower top, 707 was no better
   than stock ITM, and worse at 230 MHz. Inside the grove, ITM's own height
   gain fell about 12 dB short of the measured loss. That comparison is
@@ -195,9 +200,12 @@ None of these changed a score.
 - **ITM integer truncation** (B34): stock ITM's effective-height fit
   truncates a distance-over-spacing quotient. That makes its loss depend
   on how the profile spacing is stored, by up to 0.36 dB for ±20 ULP.
+- **Margins** (B41): with the margin set on three Phase 2 sites and
+  tested on the fourth, 707 needs a smaller margin than stock ITM in 7 of
+  16 site, side and level cells and a larger one in 3. Censored rows leave
+  many coverage checks undetermined.
 - **Process:** a fresh reviewer agent checked every results section and
   changed every one from B36 on.
 
-Remaining options are Nick's: a Tier B validation run, the Ofcom data
-check, or lifting the stop for one candidate (a canopy term weighted by
-the Fresnel zone, to test on R2).
+The remaining option that can add information is Nick's: a Tier B
+validation run (the Ofcom data check is still open too).
