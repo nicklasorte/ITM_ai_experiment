@@ -258,8 +258,14 @@ profile to `data/profiles/longterm/<path_id>.csv`, delete the tiles
 (`data/build_links_rev1` writes the exact list; `data/build_links_rev1` writes the exact list to
 `data/links/longterm_links_rev1.csv` and the dropped rows, with reasons, to
 `longterm_dropped_rev1.csv`). The largest loss is 376 rows with no antenna
-heights in the archive; OT/TRER 16 may list them, which would recover
-data (TODO).
+heights in the archive. Recovering the heights (OT/TRER 16 Table 2 has
+height columns) would recover almost nothing: the height test runs before the
+polarization, coordinate and over-sea tests, and only 4 of the 376 rows
+pass every later test. With a rule for unknown polarization, at most 50
+rows on 38 paths pass, including the 5 % distance test (counted from the
+archive's metadata, 2026-12-01; `experiments/proposals/next_experiments_rev1.md`
+A12). Decision 3 of that plan, accepted by Nick on 2026-12-01: the rows
+stay unused.
 
 The public archive has no profiles, so profiles come from matlab_itm's
 `itm_terrain_profile_rev1` at 30 m with its default source (USGS 3DEP in

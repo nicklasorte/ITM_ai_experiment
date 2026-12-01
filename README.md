@@ -170,7 +170,7 @@ to 6.8, VA 15.4 to 12.9.
   4.4.2). It's weighted by edge isolation (ITU-R P.526-16 section 2.5),
   on ITM's own smooth-earth reference. Most of the gain comes from this.
 - **A troposcatter-line bound** on that diffraction loss.
-- **ITU-R P.2108-1 section 3.1 terminal clutter** at sites the data codes
+- **ITU-R P.2108-2 section 3.1 terminal clutter** (unchanged from P.2108-1) at sites the data codes
   as concealed, with the path computed at the clutter height. This put
   censored violations under the gate, which made the diffraction gain
   keepable.
