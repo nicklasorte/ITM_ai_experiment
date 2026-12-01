@@ -17,6 +17,16 @@ plan rev 6, decision 2).
 - B35 then used ITS Phase 2's grove site (R4) as a last outside check. At
   the tower top, 707 was no better than stock ITM (outcome C).
 
+Read these first:
+
+- [experiments/writeup/writeup_draft_rev2.md](experiments/writeup/writeup_draft_rev2.md):
+  the draft write-up of the whole experiment. It's a draft for Nick's read
+  and hasn't been released.
+- [experiments/proposals/what_paid_off_rev1.md](experiments/proposals/what_paid_off_rev1.md):
+  what worked, what didn't, and the two leads left.
+- [experiments/proposals/phase_plan_rev6.md](experiments/proposals/phase_plan_rev6.md):
+  the current plan, and the decisions it put to Nick.
+
 ## Measured data
 
 All public, from the
@@ -37,15 +47,7 @@ score. Canopy height along the Phase 2 paths (LANDFIRE 2016 EVH, B30) and
 NLCD 2001 land cover are used only in diagnostics. Both postdate the
 measurements by decades.
 
-Read these first:
-
-- [experiments/writeup/writeup_draft_rev2.md](experiments/writeup/writeup_draft_rev2.md):
-  the draft write-up of the whole experiment. It's a draft for Nick's read
-  and hasn't been released.
-- [experiments/proposals/what_paid_off_rev1.md](experiments/proposals/what_paid_off_rev1.md):
-  what worked, what didn't, and the two leads left.
-- [experiments/proposals/phase_plan_rev6.md](experiments/proposals/phase_plan_rev6.md):
-  the current plan, and the decisions it put to Nick.
+## Documents
 
 - [docs/FLOW.md](docs/FLOW.md): flow diagrams of the system and of one
   experiment.
