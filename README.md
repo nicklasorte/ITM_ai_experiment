@@ -17,6 +17,26 @@ plan rev 6, decision 2).
 - B35 then used ITS Phase 2's grove site (R4) as a last outside check. At
   the tower top, 707 was no better than stock ITM (outcome C).
 
+## Measured data
+
+All public, from the
+[ITS legacy radio propagation data](https://its.ntia.gov/data/legacy-radio-propagation-data/)
+unless noted. FRAMEWORK.md (Data) has the full description.
+
+| Set | What it is | Use here |
+| --- | --- | --- |
+| ITS Phase 2 spot measurements (1965–1967) | 426 paths at four sites (R1, R2, R3 in Colorado; VA in Virginia), 76 to 9190 MHz, receivers 1 to 15 m, horizontal polarization, surveyed profiles. 14,760 uncensored results; 2,045 censored results kept as lower bounds. | Development set: the Phase 2 score at 50 % of time, and most diagnostics |
+| ITS long-term time distributions (1944–1969; OT/TRER 16, 1971) | 548 hourly-median distributions on 325 paths in the US and abroad, 40 MHz to 10 GHz, 10 to 1000 km. Profiles sampled at 30 m from USGS 3DEP (US) and Copernicus (elsewhere). | Development set: long-term level and shape scores |
+| ITS Phase 2 site R4 (OT/TRER 19) | A receiver in an 18 m grove, 36 paths, 230 to 9190 MHz, receiver heights 1 to 24 m, leaves on and off. No profiles in the archive; sampled at 30 m. | Outside check, used once (B35, 2026-11-28); now development data |
+| OT 75-74 sensor paths | Hunter Liggett, Graham and Eglin; 172.5 and 410.5 MHz; terminals near the ground (0.35 m transmitter; 10, 3 and 0.35 m receivers). | Outside test of height contrasts (B32, B33) |
+| Tier B lockbox: ITS Phase 1 VHF, ITS low antenna height (ERL 134), DBSG3 | Other bands, terrains and methods. | Never read by the agent. Nick's working paper has compared models on them, so they're validation sets, not a blind test. |
+
+Every terrain profile is a fixed CSV in `data/profiles/`, listed with its
+SHA-256. Inputs are frozen: no change may alter the data to improve a
+score. Canopy height along the Phase 2 paths (LANDFIRE 2016 EVH, B30) and
+NLCD 2001 land cover are used only in diagnostics. Both postdate the
+measurements by decades.
+
 Read these first:
 
 - [experiments/writeup/writeup_draft_rev2.md](experiments/writeup/writeup_draft_rev2.md):
