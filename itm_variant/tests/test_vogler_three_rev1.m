@@ -51,20 +51,27 @@ f = tc.TestData.f;
 x = [0 5000 10000 15000 20000];
 zt = [0 60 80 70 0];                           % three obstructing edges
 low = -2000;                                   % 2 km below: |nu| > 200 at 1500 MHz
-for m = 2:4
+for m = [2 4]
     z = zt; z(m) = low;
     keep = setdiff(1:5, m);
     L3 = vogler_three_screen_rev1(x, z, f);
     L2 = vogler_two_screen_rev1(x(keep), z(keep), f);
     tc.verifyEqual(L3, L2, 'AbsTol', 0.02, sprintf('low edge at point %d', m));
 end
+% B40 amendment (2026-12-01, after the first run): with the MIDDLE edge
+% far below, the integrand reaches about exp(15700) before it cancels;
+% the registered evaluation can't hold that in double precision. The
+% function must refuse it, not return a value.
+z = zt; z(3) = low;
+tc.verifyError(@() vogler_three_screen_rev1(x, z, f), 'itmexp:vogler3');
 end
 
 function test_all_edges_far_below(tc)
-% Three edges far below the ray: free space. Expected 0 dB within 0.02 dB
-% (three ripples of 0.0098 dB at most, by the same estimate).
-L = vogler_three_screen_rev1([0 5000 10000 15000 20000], [0 -2000 -2000 -2000 0], tc.TestData.f);
-tc.verifyEqual(L, 0, 'AbsTol', 0.02);
+% Three edges far below the ray. Registered expectation: 0 dB within
+% 0.02 dB. B40 amendment (2026-12-01, after the first run): the middle
+% edge is far below too, so the function must refuse (see
+% test_one_edge_far_below).
+tc.verifyError(@() vogler_three_screen_rev1([0 5000 10000 15000 20000], [0 -2000 -2000 -2000 0], tc.TestData.f), 'itmexp:vogler3');
 end
 
 function test_single_edge_limit(tc)

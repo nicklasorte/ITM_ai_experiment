@@ -1,0 +1,10 @@
+TR-26-580 case 16: python 17.5431 dB, Table 17 17.543 dB, diff +0.0001
+TR-26-580 case 17: python 23.2267 dB, Table 17 23.227 dB, diff -0.0003
+TR-26-580 case 18: python 96.8959 dB, Table 17 96.896 dB, diff -0.0001
+TR-26-580 case 19: python 40.5493 dB, Table 17 40.549 dB, diff +0.0003
+TR-26-580 case 20: python 24.3796 dB, Table 17 24.380 dB, diff -0.0004
+/home/claude/itm_ai_experiment/experiments/D40-vogler-three/d40_vogler_py_rev1.py:101: IntegrationWarning: The occurrence of roundoff error is detected, which prevents 
+  the requested tolerance from being achieved.  The error may be 
+  underestimated.
+  im = quad(g, 0, np.inf, args=(1,), epsabs=0, epsrel=eps, limit=400)[0]
+three-edge rows computed: 500
