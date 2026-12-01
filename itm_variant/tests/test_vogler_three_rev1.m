@@ -97,6 +97,28 @@ tc.verifyGreaterThan(min(D.nu), 15);
 tc.verifyEqual(L, D.L_ep_db + D.L_c_db, 'AbsTol', 0.1);
 end
 
+function test_cancellation_refusal(tc)
+% B40 amendment 2 (2026-12-01, after the fresh review): the refusal tests
+% above accept any 'itmexp:vogler3' error, and with the middle edge 2 km
+% low the refusal comes from the non-finite check, not the cancellation
+% check. Here the middle edge is moderately low, so the integral stays
+% finite but int |g| / |int g| exceeds 1e8. Hand-worked size: at
+% h = -60 m the middle edge-to-edge nu is about -7.9, Re(beta_2) about
+% -4.9, so |g| peaks near exp(4.9^2) = 3e10 while |int g| is O(0.1).
+% Expected: an error whose message starts 'Cancellation'. At h = -10 m
+% (nu_2 = -4.75) the function returns a finite loss.
+f = tc.TestData.f; x = [0 5000 10000 15000 20000];
+try
+    vogler_three_screen_rev1(x, [0 60 -60 70 0], f);
+    tc.verifyFail('expected a cancellation refusal');
+catch e
+    tc.verifyEqual(e.identifier, 'itmexp:vogler3');
+    tc.verifyTrue(startsWith(e.message, 'Cancellation'), e.message);
+end
+L = vogler_three_screen_rev1(x, [0 60 -10 70 0], f);
+tc.verifyTrue(isfinite(L));
+end
+
 function test_fails_loud(tc)
 % Wrong point count, non-increasing distance, NaN: an error, never NaN.
 f = tc.TestData.f;

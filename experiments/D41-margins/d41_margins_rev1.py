@@ -100,7 +100,9 @@ def needed(ho, col, side, p):
 
 
 def label(lo, hi, p):
-    lo, hi, p = 100 * lo, 100 * hi, 100 * p
+    # Rounded to 9 decimals: path-weight sums can exceed 100 % by about 1e-11
+    # (B41 fresh review, finding F1), which would break the "within" test.
+    lo, hi, p = round(100 * lo, 9), round(100 * hi, 9), round(100 * p, 9)
     if hi < p - 10: return 'under-covers'
     if lo > p + 10: return 'over-covers'
     if p - 10 <= lo and hi <= p + 10: return 'within'

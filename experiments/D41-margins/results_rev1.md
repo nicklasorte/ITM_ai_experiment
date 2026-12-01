@@ -18,9 +18,9 @@ At 90 %, coverage range at the held-out site (label):
 | Model | Side | R1 | R2 | R3 | VA |
 | --- | --- | --- | --- | --- | --- |
 | 707 | L | 75 to 88 % (not determined) | 63 to 86 % (not determined) | 94 to 98 % (within) | 91 to 98 % (within) |
-| 707 | H | 94 to 100 % (not determined) | 58 to 100 % (not determined) | 99 to 100 % (not determined) | 63 to 100 % (not determined) |
+| 707 | H | 94 to 100 % (within) | 58 to 100 % (not determined) | 99 to 100 % (within) | 63 to 100 % (not determined) |
 | stock | L | 72 to 84 % (not determined) | 36 to 64 % (under-covers) | 91 to 94 % (within) | 98 to 99 % (within) |
-| stock | H | 93 to 100 % (not determined) | 63 to 100 % (not determined) | 100 to 100 % (not determined) | 56 to 100 % (not determined) |
+| stock | H | 93 to 100 % (within) | 63 to 100 % (not determined) | 100 to 100 % (within) | 56 to 100 % (not determined) |
 
 View S (every site equal) gives a different label in 5 of 32 cells.
 
@@ -32,8 +32,8 @@ View S (every site equal) gives a different label in 5 of 32 cells.
 
 Label counts, view P, out of 16 cells per model (4 sites × 2 sides × 2 levels):
 
-- 707: within 2, under-covers 0, over-covers 2, not determined 12
-- stock: within 3, under-covers 4, over-covers 2, not determined 7
+- 707: within 4, under-covers 0, over-covers 2, not determined 10
+- stock: within 5, under-covers 4, over-covers 2, not determined 5
 
 ### Needed margin at the held-out site (dB, censored rows at bound to +∞)
 

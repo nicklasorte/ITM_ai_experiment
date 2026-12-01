@@ -5,8 +5,8 @@ model,heldout,level,side,view,margin_b,margin_inf,cov_lo,cov_hi,label,need_lo,ne
 707,R1,80,H,S,9.5,23.5,89.3,99.5,not determined,3.3,5.0
 707,R1,90,L,P,14.8,10.6,75.4,88.3,not determined,15.9,18.2
 707,R1,90,L,S,20.0,11.5,77.3,94.3,not determined,15.9,18.2
-707,R1,90,H,P,19.7,inf,93.6,100.0,not determined,6.8,10.2
-707,R1,90,H,S,17.0,inf,93.3,100.0,not determined,6.8,10.2
+707,R1,90,H,P,19.7,inf,93.6,100.0,within,6.8,10.2
+707,R1,90,H,S,17.0,inf,93.3,100.0,within,6.8,10.2
 707,R2,80,L,P,7.7,5.9,55.1,81.6,not determined,6.3,24.6
 707,R2,80,L,S,8.1,6.8,56.8,82.0,not determined,6.3,24.6
 707,R2,80,H,P,11.1,17.8,50.9,87.0,not determined,11.5,inf
@@ -21,8 +21,8 @@ model,heldout,level,side,view,margin_b,margin_inf,cov_lo,cov_hi,label,need_lo,ne
 707,R3,80,H,S,9.2,30.2,92.1,100.0,over-covers,3.4,3.4
 707,R3,90,L,P,16.1,11.7,94.3,98.2,within,8.6,8.6
 707,R3,90,L,S,23.5,14.8,97.3,99.9,within,8.6,8.6
-707,R3,90,H,P,19.6,inf,99.1,100.0,not determined,7.2,7.2
-707,R3,90,H,S,16.8,inf,97.9,100.0,not determined,7.2,7.2
+707,R3,90,H,P,19.6,inf,99.1,100.0,within,7.2,7.2
+707,R3,90,H,S,16.8,inf,97.9,100.0,within,7.2,7.2
 707,VA,80,L,P,12.0,7.3,80.1,92.1,not determined,5.3,7.3
 707,VA,80,L,S,12.8,7.3,79.9,93.3,not determined,5.3,7.3
 707,VA,80,H,P,4.7,10.2,49.1,73.0,not determined,13.4,25.9
@@ -37,8 +37,8 @@ stock,R1,80,H,P,16.1,27.8,89.8,99.0,not determined,6.1,8.2
 stock,R1,80,H,S,11.0,25.2,85.0,98.6,not determined,6.1,8.2
 stock,R1,90,L,P,12.1,8.1,71.7,84.1,not determined,16.2,20.6
 stock,R1,90,L,S,33.6,21.5,90.7,97.9,within,16.2,20.6
-stock,R1,90,H,P,24.2,inf,93.1,100.0,not determined,10.8,16.4
-stock,R1,90,H,S,19.0,inf,91.5,100.0,not determined,10.8,16.4
+stock,R1,90,H,P,24.2,inf,93.1,100.0,within,10.8,16.4
+stock,R1,90,H,S,19.0,inf,91.5,100.0,within,10.8,16.4
 stock,R2,80,L,P,3.1,2.2,29.8,59.0,under-covers,26.5,42.2
 stock,R2,80,L,S,5.9,5.0,33.1,61.3,under-covers,26.5,42.2
 stock,R2,80,H,P,15.6,22.3,58.7,92.5,not determined,5.2,inf
@@ -53,8 +53,8 @@ stock,R3,80,H,P,16.1,29.6,95.3,100.0,over-covers,4.4,4.4
 stock,R3,80,H,S,11.3,32.6,92.1,100.0,over-covers,4.4,4.4
 stock,R3,90,L,P,14.8,9.8,91.0,94.3,within,8.7,8.7
 stock,R3,90,L,S,36.0,23.2,96.7,99.7,within,8.7,8.7
-stock,R3,90,H,P,24.4,inf,99.6,100.0,not determined,9.4,9.4
-stock,R3,90,H,S,19.4,inf,97.7,100.0,not determined,9.4,9.4
+stock,R3,90,H,P,24.4,inf,99.6,100.0,within,9.4,9.4
+stock,R3,90,H,S,19.4,inf,97.7,100.0,within,9.4,9.4
 stock,VA,80,L,P,18.1,10.0,94.4,97.7,over-covers,0.3,1.4
 stock,VA,80,L,S,20.8,10.8,94.9,98.2,over-covers,0.3,1.4
 stock,VA,80,H,P,5.2,11.8,35.6,65.7,under-covers,18.1,30.0

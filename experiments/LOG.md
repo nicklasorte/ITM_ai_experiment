@@ -1756,7 +1756,7 @@ appended row 1804 to results/results.tsv
 ## B41 run: margins by held-out Phase 2 site (diagnostic, no score)
 
 - Registered c34df12, results 0ad49d5. Archived residuals only.
-- 12 of 707's 16 cells (view P) can't be labeled: censored rows leave coverage as a range. 707 has no under-covering cell; stock has 4 (side L at R1 and R2 at 80 %, side L at R2 at 90 %, side H at VA at 80 %).
+- 10 of 707's 16 cells and 5 of stock's 16 (view P) can't be labeled: censored rows leave coverage as a range (corrected after the fresh review, F1). 707 has no under-covering cell; stock has 4 (side L at R1 and R2 at 80 %, side L at R2 at 90 %, side H at VA at 80 %).
 - Needed margin by held-out site: 707 smaller than stock in 7 of 16 cells, larger in 3 (R3 and VA, side L); R2 side L largest gap (707 6.3 to 24.6 dB, stock 26.5 to 42.2 dB at 80 %).
 - Long-term, five folds, 50 % of time: both models within 8 points of nominal in all 40 cells. In-family check.
 - Reviewers' dry runs before registration disclosed in B41 section 0.
@@ -1768,5 +1768,10 @@ appended row 1804 to results/results.tsv
 - Deciding (R1 B36 rows with three active edges, 411 rows on 20 paths): D_U = Lba_U - L_V = +1.23 dB (-0.10 to +2.87). **Unresolved.**
 - Descriptive: both secondary weights 1, +2.99 dB (+1.06 to +5.96; 159 rows on 6 paths); a weight below 1, +0.12 dB (-0.63 to +1.00; 252 rows on 18 paths). Two-edge rows (not blind): -0.14 dB, Agree. T*C averages 7.9 dB (three-edge) and 7.1 dB (two-edge).
 - Amendments disclosed (B40 section 5): two middle-edge-far-below tests changed after the first run to expect a refusal (cancellation check); Python check method changed from a fixed grid to adaptive quadrature before any deciding value was read.
-- Reading: on R1's B36 rows the cascade's excess over the knife-edge field is mainly T*C; the secondary-edge sum is within about 1 dB of Vogler on two-edge rows and unresolved on three-edge rows.
+- Reading (descriptive; the outcome is Unresolved): on R1's B36 rows with two or three active edges, the cascade's excess over Vogler's knife-edge field is mainly T*C; the secondary-edge sum is within about 1 dB of Vogler on two-edge rows and unresolved on three-edge rows.
 - `best` stays 707; k stays 9.
+
+## B40 and B41 fresh review (2026-12-01)
+
+- Independent reviewer: every number reproduced; B40 outcome (Unresolved) and population confirmed; own Vogler implementation within 4.6e-14 dB on 20 rows.
+- Fixed: B41 label comparison (8 cells "not determined" became "within"; F1); B41 long-term bullet (F4); B40 reading no longer applies the Agree-only rewording and scopes to 980 rows (F2, F3); a bug in vogler_three_screen_rev1's cancellation refusal (error message formatting) found by a new test (F6), 8 of 8 tests pass, error path only. Disclosed: 90 % can't over-cover (F5); no committed log of the failing first runs (F7).

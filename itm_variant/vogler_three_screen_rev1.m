@@ -83,7 +83,7 @@ end
 I_abs = integral(@(t) abs(integrand(t)), 0, Inf, 'RelTol', 1e-6, 'AbsTol', 1e-15);
 if ~isfinite(I_abs) || I_abs / abs(I) > 1e8
     error('itmexp:vogler3', ['Cancellation: int |g| / |int g| = %.3g exceeds 1e8 ', ...
-        '(middle edge far below the ray, nu = [%.3g %.3g %.3g]).'], I_abs / abs(I), nu);
+        '(middle edge far below the ray, nu = [%.3g %.3g %.3g]).'], I_abs / abs(I), nu(1), nu(2), nu(3));
 end
 L_db = -20 * log10(abs(A));
 L1 = zeros(3, 1);
