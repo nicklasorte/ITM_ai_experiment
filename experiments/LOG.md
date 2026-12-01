@@ -1744,3 +1744,29 @@ appended row 1804 to results/results.tsv
 - Unregistered looks by the reviewers (model output and development data only): cascade without C minus two-screen Vogler on 569 R1 two-edge rows, −0.14 dB (−0.63 to +0.31); E2 dry runs; the EVH form's L_ba change. Any batch that registers E1 or E2 must record them.
 - Scored record restated: 708 (707's edges and weights without C and T) has R1 mean error −1.4 dB against 707's +4.1, and R2 −9.9 against −0.2; rejected at the censored gate (32.5 %).
 - `best` stays 707; k stays 9. Decisions 1 to 5 in the plan's section 9 are Nick's.
+
+## B40 to B41 and decisions (2026-12-01; Nick: "Do all the things" on decisions 1 to 4 of next_experiments_rev1)
+
+- Decision 1 (run E1 and E2): done as B40 and B41 below.
+- Decision 2 (close the canopy lead): **closed.** E3 is withdrawn; decision 6 (2026-11-24) stands; the EVH canopy data stays held. The R2 association (B39 D39b) stays on record as a one-site observation that stock ITM shares, with no sourced form.
+- Decision 3 (leave the dropped long-term rows unused; correct FRAMEWORK.md): rows stay unused; FRAMEWORK.md correction is in a PR for Nick's merge.
+- Decision 4 (P.2108-2): section 3.1 of P.2108-2 (11/2026) checked against P.2108-1 (09/2021): equations (1) and (2a) to (2g), constants (6.9, 0.1, -6.03, 21.8, 6.2, 0.342, 27 m) and Table 3 are the same. Citations updated in itm_variant/ comments (code text unchanged) and the write-up draft (1a5cdc8); README.md in the same PR.
+- Tier B stays Nick's (CLAUDE.md: agents never read lockbox data).
+
+## B41 run: margins by held-out Phase 2 site (diagnostic, no score)
+
+- Registered c34df12, results 0ad49d5. Archived residuals only.
+- 12 of 707's 16 cells (view P) can't be labeled: censored rows leave coverage as a range. 707 has no under-covering cell; stock has 4 (side L at R1 and R2 at 80 %, side L at R2 at 90 %, side H at VA at 80 %).
+- Needed margin by held-out site: 707 smaller than stock in 7 of 16 cells, larger in 3 (R3 and VA, side L); R2 side L largest gap (707 6.3 to 24.6 dB, stock 26.5 to 42.2 dB at 80 %).
+- Long-term, five folds, 50 % of time: both models within 8 points of nominal in all 40 cells. In-family check.
+- Reviewers' dry runs before registration disclosed in B41 section 0.
+
+## B40 run: three-edge Vogler against the cascade's secondary-edge sum on R1 (diagnostic, no score)
+
+- Registered c52245b (tests committed before the function and run to fail), results 8cd915f.
+- New `itm_variant/vogler_three_screen_rev1.m` (not wired into the model): TR-26-580 cases 16 to 20 within 0.0005 dB; independent Python implementation (2-D adaptive quadrature) agrees within 3.4e-11 dB on all 500 three-edge rows. Correction to the plan: published three-edge Vogler values exist (TR-26-580 Table 17 cases 16 to 20).
+- Deciding (R1 B36 rows with three active edges, 411 rows on 20 paths): D_U = Lba_U - L_V = +1.23 dB (-0.10 to +2.87). **Unresolved.**
+- Descriptive: both secondary weights 1, +2.99 dB (+1.06 to +5.96; 159 rows on 6 paths); a weight below 1, +0.12 dB (-0.63 to +1.00; 252 rows on 18 paths). Two-edge rows (not blind): -0.14 dB, Agree. T*C averages 7.9 dB (three-edge) and 7.1 dB (two-edge).
+- Amendments disclosed (B40 section 5): two middle-edge-far-below tests changed after the first run to expect a refusal (cancellation check); Python check method changed from a fixed grid to adaptive quadrature before any deciding value was read.
+- Reading: on R1's B36 rows the cascade's excess over the knife-edge field is mainly T*C; the secondary-edge sum is within about 1 dB of Vogler on two-edge rows and unresolved on three-edge rows.
+- `best` stays 707; k stays 9.

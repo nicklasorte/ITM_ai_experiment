@@ -6,6 +6,13 @@ stays 707 and k stays 9. Nothing here is registered: each experiment needs
 its own batch file in `experiments/batches/` before it runs, and the
 decisions in section 9 are Nick's.
 
+**Status update (2026-12-01, later):** Nick accepted decisions 1 to 4. E1
+ran as B40 (outcome Unresolved on the three-edge rows; two-edge rows
+agree; T·C about 7.9 dB). Correction: TR-26-580 Table 17 does give
+three-edge Vogler values (cases 16 to 20). E2 ran as B41. The canopy lead
+is closed. P.2108-2 section 3.1 is unchanged from P.2108-1. See
+`experiments/batches/B40.md`, `B41.md` and the LOG.
+
 **Revised the same day after a red team review**
 ([next_experiments_red_team_rev1.md](next_experiments_red_team_rev1.md);
 the first version is commit d844aac). The review changed the plan:

@@ -154,13 +154,18 @@ by a fresh reviewer.
 | B34 (D34c) | Why does a CSV round trip of a profile change ITM's loss? | An integer truncation in ITM's effective-height fit makes loss depend on how the profile spacing is stored: ±20 ULP moves stock ITM by up to 0.36 dB. It's in the stock source too. No patch. | 840 B32 rows |
 | B36 | Does a 2D parabolic-equation (PE) reference, from terrain physics alone, fit better than 707? | Outcome N: better than 707 at R1 (−1.65 dB), not resolved at VA. A fresh review then found three defects in the PE, each pushing it toward too little loss. | Gentle open paths at or below 1 GHz: R1 1,427 rows (one receiver site), VA 243 |
 | B37 | Which part of 707 adds loss over stock on those R1 rows? | The multi-edge cascade in place of Bullington adds 2.18 of 707's 2.54 dB over stock, where 707 already predicts too much loss. PE repairs stopped at the wide-angle test, which the terrain method can't pass. | B36's R1 rows (model only) |
-| B38 | Inside the cascade; land cover at the edges and in the first Fresnel zone | The cascade's secondary edges carry the R1 excess (+2.25 dB; about +9.7 dB on R1's diffraction-mode rows). Forest share in the first Fresnel zone goes with missing loss at R2 and R3 (outcome F−, but it needs R3, whose slope is extrapolated). | B36's R1 rows (model only); 9,501 siting-O uncensored rows |
+| B38 | Inside the cascade; land cover at the edges and in the first Fresnel zone | The cascade's secondary edges carry the R1 excess over the principal edge alone (+2.25 dB; about +9.7 dB on R1's diffraction-mode rows); B40 later found that this secondary-edge sum is close to Vogler's coupled knife-edge loss on two-edge rows and unresolved on three-edge rows, so the part the knife-edge field lacks is the correction C with T (+3.97 dB in B38). Forest share in the first Fresnel zone goes with missing loss at R2 and R3 (outcome F−, but it needs R3, whose slope is extrapolated). | B36's R1 rows (model only); 9,501 siting-O uncensored rows |
+| B40 | Is the cascade's secondary-edge sum (without C) the coupled knife-edge loss? Reference: Vogler's three-edge function | Three-edge rows: +1.23 dB (−0.10 to +2.87), unresolved. Two-edge rows agree (−0.14 dB). The cascade's excess over the knife-edge field is mainly T·C (about 7.9 dB), not the secondary edges. | B36's R1 rows with two (569) or three (411) active edges (model only) |
+| B41 | What margin does each model need at a site its margin wasn't set on? | Most coverage labels undetermined (censored rows). 707 needs a smaller margin than stock in 7 of 16 site, side and level cells, a larger one in 3. | Phase 2, four held-out sites; long-term, five folds |
 | B39 | Are the secondary edges a defect? Does canopy height (LANDFIRE EVH) in the Fresnel zone repeat B38? | The secondary edges are mostly separate obstacles that the isolation test counts by design, so there's no defect to repair. With canopy height, the association holds at R2 only (about 10 dB per 10 % of the path), so the outcome is none. | B36's R1 rows (model only); all 12,570 siting-O uncensored rows |
 
 What these leave (planner's reading):
 
-- **R1:** 707 predicts too much loss on gentle open paths, from secondary
-  edges that the cascade counts by design. Changing that would trade a
+- **R1:** 707 predicts too much loss on gentle open paths. The secondary
+  edges add about what Vogler's coupled knife-edge loss gives (B40: agree
+  on two-edge rows, unresolved on three-edge rows); the part with no
+  knife-edge counterpart is P.526-11's empirical correction C with T,
+  which run 708 shows R2 needs and R1 doesn't. Changing it would trade a
   published construction for a fit to one receiver site.
 - **R2,** where 707's error is largest: paths whose first Fresnel zone has
   canopy reaching into it have more loss than 707 predicts. A
