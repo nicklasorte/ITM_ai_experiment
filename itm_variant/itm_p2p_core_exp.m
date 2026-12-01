@@ -81,7 +81,7 @@ h_m = [h_tx_m, h_rx_m];
 % Terminal clutter at a concealed Phase 2 mobile terminal (B07, B08). The
 % mobile end and the actual height are fixed here, before any height is
 % used, because cfg.terminal_clutter_base = "clutter_height" computes the
-% whole path with that antenna at max(h, R): ITU-R P.2108-1 section 3.1
+% whole path with that antenna at max(h, R): ITU-R P.2108-2 section 3.1
 % adds A_h to "basic transmission loss ... calculated to/from the height
 % of the representative clutter height used" (also Table 1). B07 used the
 % actual height and so counted the gain from h up to R twice (B07
@@ -201,7 +201,7 @@ end
 % receiver (end 2) in VA (seven fixed transmitter sites in vapath.txt);
 % reversed = true (terminals swapped, as in the reciprocity check) swaps it.
 % The end is chosen in clutter_terminal, near the top of this function.
-%   "p2108_height_gain"  ITU-R P.2108-1 section 3.1, clutter type
+%   "p2108_height_gain"  ITU-R P.2108-2 section 3.1, clutter type
 %       cfg.terminal_clutter_type at the mobile terminal's height
 %   "constant"           cfg.terminal_clutter_db on the same rows, with no
 %       frequency or height dependence (control; B06 reviewers' ablation)

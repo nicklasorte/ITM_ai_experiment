@@ -84,7 +84,7 @@ cfg.diffraction_bound = "none";
 
 % Terminal clutter at the Phase 2 mobile terminal, siting "C" only (B07)
 %   "none"               no clutter term
-%   "p2108_height_gain"  ITU-R P.2108-1 section 3.1
+%   "p2108_height_gain"  ITU-R P.2108-2 section 3.1
 %   "constant"           cfg.terminal_clutter_db on the same rows (control)
 % Type: a P.2108 Table 3 clutter type. "C" means "immediately behind a
 % grove of trees or a building" (Phase 2 readme), mapped to
@@ -98,11 +98,11 @@ cfg.terminal_clutter_frange = "extend";
 cfg.terminal_clutter_db = 0;
 % Base height (B08): "actual" computes the path with the mobile antenna at
 % its real height and adds A_h (B07; counts the height gain twice);
-% "clutter_height" computes it at max(h, R) and adds A_h, as ITU-R P.2108-1
+% "clutter_height" computes it at max(h, R) and adds A_h, as ITU-R P.2108-2
 % section 3.1 and Table 1 say.
 cfg.terminal_clutter_base = "actual";
 % Open and A sitings (B11): "none" (B07/B08 behavior) or "nlcd", the
-% ITU-R P.2108-1 section 3.1 term at the mobile terminal with the category of
+% ITU-R P.2108-2 section 3.1 term at the mobile terminal with the category of
 % the NLCD 2001 class there (landcover_lookup_rev1; Nick approved the input
 % 2026-11-22), or "nlcd_forest", forest and woody-wetland classes only (712).
 % Needs cfg.terminal_clutter = "p2108_height_gain" and cfg.row.path_id.

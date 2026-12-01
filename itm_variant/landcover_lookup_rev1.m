@@ -4,7 +4,7 @@ function [cls, ctype] = landcover_lookup_rev1(path_id, end_name, mapping)
 %   2001 class at the pixel of terminal end_name ("tx" or "rx") of path
 %   path_id, read from data/landcover/phase2_terminals_nlcd_rev1.csv (built
 %   by data/build_landcover_rev1.m; checked against its .sha256 on first
-%   use), and the P.2108-1 Table 3 category it maps to:
+%   use), and the P.2108-2 Table 3 category it maps to:
 %     41, 42, 43 (forest), 90 (woody wetlands)  -> "trees_forest"
 %     22 (developed, low intensity)             -> "suburban"
 %     23 (developed, medium intensity)          -> "urban"

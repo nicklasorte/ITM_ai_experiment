@@ -22,7 +22,7 @@ function [A_db, V] = path_vegetation_rev1(pfl, cls, h_m, f_mhz, a_e_m, use_end)
 %   A sample is inside the canopy when its class is woodland (NLCD 41, 42,
 %   43 or 90: the "trees_forest" mapping fixed in B11,
 %   landcover_lookup_rev1) and the ray passes less than R = 15 m above the
-%   ground there (ITU-R P.2108-1 Table 3, trees/forest; the same R as the
+%   ground there (ITU-R P.2108-2 Table 3, trees/forest; the same R as the
 %   terminal clutter term), with the Earth bulge in the ray's chord frame.
 %   d (m) = number of such samples times the profile spacing.
 %
@@ -50,7 +50,7 @@ end
 if ~(f_mhz > 0) || ~(a_e_m > 0) || numel(h_m) ~= 2
     error('itmexp:vegetation', 'Bad frequency, Earth radius or heights.');
 end
-R = 15;                                           % m, ITU-R P.2108-1 Table 3, trees/forest
+R = 15;                                           % m, ITU-R P.2108-2 Table 3, trees/forest
 wood = ismember(cls, [41 42 43 90]);
 x = (0:np)' * xi; D = x(end);
 zt = g(1) + h_m(1); zr = g(end) + h_m(2);

@@ -54,7 +54,7 @@ construction of ITU-R P.452-18 eq. (38) to (40): L = L_ba + max(A_s − L_bs, 0)
   spherical-earth term.
 - The result is bounded by ITM's troposcatter line. This bound has no
   published source (LOG, phase plan rev 4 decisions).
-- ITU-R P.2108-1 §3.1 terminal clutter loss is added at terminals with
+- ITU-R P.2108-2 §3.1 (unchanged from P.2108-1) terminal clutter loss is added at terminals with
   Phase 2 siting code C (mapped to trees and forest, with an assumed
   representative height R = 15 m, a design choice), with the base loss at
   max(h, R), and the height-gain term held at its 3 GHz value above 3 GHz.
@@ -237,6 +237,6 @@ commit tests before the code they test.
   and `metrics.json`; `experiments/LOG.md`; batch plans B21 to B32;
   `experiments/D32-ot7574-heights/`; batch plans B33 to B39 and their
   `experiments/D3x-*` folders; FRAMEWORK.md.
-- ITU-R P.452-18, P.526-11, P.526-16, P.2108-1, P.1812-8, P.2001-5.
+- ITU-R P.452-18, P.526-11, P.526-16, P.2108-2 (§3.1 unchanged from P.2108-1), P.1812-8, P.2001-5.
 - NBS Technical Note 101 (Rice, Longley, Norton and Barsis, 1967).
 - OT Report 75-74 (Longley and Hufford, 1975).

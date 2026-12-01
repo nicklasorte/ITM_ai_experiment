@@ -821,7 +821,7 @@ end
 function test_terminal_clutter_base_height(tc)
 % cfg.terminal_clutter_base = "clutter_height": on a concealed row the loss
 % equals ITM with the mobile antenna at max(h, R) plus A_h at the actual
-% height (ITU-R P.2108-1 section 3.1, Table 1); reversed gives the same;
+% height (ITU-R P.2108-2 section 3.1, Table 1); reversed gives the same;
 % open rows and an antenna above R are unchanged by the base switch.
 x = (0:30:30000)';
 g = 200 + 40 * sin(2 * pi * x / 7300) + 120 * exp(-((x - 14000) / 1200).^2);

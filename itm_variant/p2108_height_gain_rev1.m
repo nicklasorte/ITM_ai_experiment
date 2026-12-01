@@ -1,7 +1,7 @@
 function [A_h, R] = p2108_height_gain_rev1(f_mhz, h_m, clutter, frange, opts)
-%P2108_HEIGHT_GAIN_REV1 Terminal clutter loss, ITU-R P.2108-1 section 3.1 (dB).
+%P2108_HEIGHT_GAIN_REV1 Terminal clutter loss, ITU-R P.2108-2 section 3.1 (dB).
 %   [A_h, R] = P2108_HEIGHT_GAIN_REV1(f_mhz, h_m, clutter, frange) returns the
-%   height gain terminal correction of ITU-R P.2108-1 (09/2021) section
+%   height gain terminal correction of ITU-R P.2108-2 (11/2026) section
 %   3.1, an end loss added to basic transmission loss for a terminal
 %   below the representative clutter height, and that height R (m,
 %   Table 3). The Recommendation adds A_h to basic transmission loss
@@ -31,9 +31,11 @@ function [A_h, R] = p2108_height_gain_rev1(f_mhz, h_m, clutter, frange, opts)
 %                Phase 2 and the extended term exceeds the twin-path data
 %                above 3 GHz (B08).
 %
-%   Equations (P.2108-1 section 3.1; constants as in the Recommendation):
+%   Equations (P.2108-2 section 3.1, unchanged from P.2108-1 (09/2021):
+%   same equations (1) and (2a) to (2g), constants and Table 3; checked
+%   2026-12-01, LOG "B40 to B41 and decisions"):
 %     h >= R: A_h = 0
-%     (2a) A_h = J(nu) - 6.03, J from P.526 (eq. (1) of P.2108-1), zero for nu <= -0.78
+%     (2a) A_h = J(nu) - 6.03, J from P.526 (eq. (1) of P.2108-2), zero for nu <= -0.78
 %     (2b) A_h = -K_h2 log10(h / R)
 %     (2c) nu = K_nu sqrt(h_dif theta_clut)
 %     (2d) h_dif = R - h
