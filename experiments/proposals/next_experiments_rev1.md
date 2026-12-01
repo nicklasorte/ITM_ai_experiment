@@ -1,358 +1,389 @@
 # Next experiments, rev 1: after B39 and B35
 
 Planner: Claude Fable 5.2, 2026-12-01, for Nick. Status: proposal only. No
-model edit, no model run, no scored run and no lockbox data went into this
-file. `best` stays 707 and k stays 9. Nothing here is registered: each
-experiment needs its own batch file in `experiments/batches/` before it
-runs, and the decisions in section 8 are Nick's.
+model edit, no scored run and no lockbox data went into this file. `best`
+stays 707 and k stays 9. Nothing here is registered: each experiment needs
+its own batch file in `experiments/batches/` before it runs, and the
+decisions in section 9 are Nick's.
 
-Read for this plan: CLAUDE.md, FRAMEWORK.md, program.md, phase plans rev 5
-and rev 6, `what_paid_off_rev1.md`, the data proposal, the post-B32 and
+**Revised the same day after a red team review**
+([next_experiments_red_team_rev1.md](next_experiments_red_team_rev1.md);
+the first version is commit d844aac). The review changed the plan:
+
+- E1's deciding statistic was wrong and is redefined. Its main answer is
+  now largely known, so E1 is a close-out, not a discovery.
+- E2's rule is rewritten so that it can run without choices made later.
+- E3 (the canopy form) is withdrawn.
+- E4 (the dropped long-term rows) is not recommended.
+- One source statement was false: ITU-R P.2108-2 is in force.
+
+The disposition of every finding is in section 11.
+
+Read for this plan: CLAUDE.md, FRAMEWORK.md, program.md, phase plans rev 3
+to rev 6, `what_paid_off_rev1.md`, the data proposal, the post-B32 and
 post-B34 proposals, the headroom map, `results/results.tsv`,
-`results/batch_stability.tsv`, B35, B38 and B39, and write-up draft rev 2.
+`results/batch_stability.tsv`, B18, B35, B38 and B39, and write-up draft
+rev 2.
 
 ## 1. Where this starts
 
 - The scored search on the frozen inputs is stopped (Nick, 2026-11-28).
-  This plan doesn't reopen it. None of its four experiments is a scored
-  run. E3 ends at a screen, and a scored run after it would need Nick to
-  lift the stop for that one candidate.
-- Two findings are left without a physics explanation:
-  - **R1, too much loss.** On B36's R1 rows (1,427 rows on 29 paths, one
-    receiver site) the cascade's secondary edges add +2.25 dB (+1.08 to
-    +3.66), and +9.68 dB on that stratum's diffraction-mode rows (B38 D38a,
-    model only). B39 found the edges are separate obstacles, so the code
-    has no defect. B39 lists a comparison with a multiple-obstacle
-    reference under "Not done".
-  - **R2, missing loss.** On R2's siting-O uncensored rows (2,328 rows on
-    39 paths) 707's error falls as canopy reaches into the first Fresnel
-    zone: slope −102.1 dB per unit of overlap q (−159.1 to −58.1), B39
-    D39b. The other three sites aren't resolved, so this is a one-site
-    lead.
+  This plan doesn't reopen it. Neither remaining experiment is a scored
+  run.
+- **R1, too much loss.** On B36's R1 rows (1,427 rows on 29 paths, one
+  receiver site) the cascade's secondary edges add +2.25 dB (+1.08 to
+  +3.66) over the principal edge alone (B38 D38a, model only). On that
+  stratum's 206 diffraction-mode rows the plain mean is +9.68 dB, with no
+  interval. B39 found the edges mostly separate, "partly by
+  construction", and no defect.
+- **What the scored record already says about R1.** Run 708 is 707 with
+  the same edges and weights but without the correction C and the factor
+  T of ITU-R P.526-11 eq. (50a) to (52). R1's mean error is +4.1 dB for
+  707 and −1.4 dB for 708. R2's is −0.2 dB and −9.9 dB. 708 was rejected
+  at the censored gate (32.5 % against 29.0 %). So R1's over-prediction
+  against measurement is accounted for by C and T, and the same terms
+  hold R2's mean level.
+- **R2, missing loss.** On R2's siting-O uncensored rows (2,328 rows on
+  39 paths) 707's error falls as canopy reaches into the first Fresnel
+  zone: slope −102.1 dB per unit of overlap q (−159.1 to −58.1), B39
+  D39b. Stock ITM shows the same slope (−134.8), so the association isn't
+  specific to 707's cascade. The other three sites aren't resolved.
 - No independent score exists. R4 is used (B35, outcome C at the tower
   top). The Tier B run is still Nick's to make.
 
 ## 2. What the search found
 
-"Read" says how far the source was opened in this session. Every item was
-read through a fetch tool's summary, not page by page, so each needs a
-page-level read before a batch cites an equation, a table value or a page.
+"Read" says how far the source was opened. The planner read through a
+fetch tool's summaries. Where the red team reopened a source, that is
+noted. A batch that cites an equation, a table value or a page still
+needs a page-level read.
 
 | ID | Source | What it adds | Read |
 | --- | --- | --- | --- |
-| S1 | DeMinco, McKenna and Johnk, *A Comparative Analysis of Multiple Knife-Edge Diffraction Methods*, NTIA TR-26-580, October 2025, <https://doi.org/10.70220/hlmdk1sf> | Vogler's multiple knife-edge loss as the reference for Bullington, Epstein-Peterson, Deygout and Giovaneli, up to six edges; 50 test cases with Vogler values (Tables 12, 13, 17 and 18); comparisons with measured paths (section 6, Tables 19 to 24); a selection measure, the Fresnel transition function product (FTFP). The report recommends no single method and judges Bullington unsuitable for general use. The repo has used Table 17 cases 21 to 25 (B16). | First 200,000 of 234,725 characters |
-| S2 | Vogler, NTIA TR-81-86 (1981), TR-83-124 (1983) and TR-82-108 (1982) | The attenuation function, its Fresnel-Kirchhoff derivation, and a comparison with observed loss. TR-82-108's abstract says the knife-edge predictions tend to overestimate received signal. | Abstracts; TR-83-124 sections 2 and 3 are already coded for N = 2 (`itm_variant/vogler_two_screen_rev1.m`) |
-| S3 | Nguyen and others, "On the proof of recursive Vogler algorithm for multiple knife-edge diffraction", IEEE Trans. Antennas Propag. | A derivation of Vogler's recursive series, for an N-edge solver | Abstract only; year and volume TODO |
-| S4 | Longley, Reasoner and Fuller, OT/TRER 16 (1971), <https://its.ntia.gov/publications/download/OT-TRER-16.pdf> | Table 2 lists antenna heights above ground (HTG, HRG, in m) for each path (column key, pages 3 and 4). Table 1 lists coordinates. Neither the text nor the column keys give polarization. | First 100,000 of 440,609 characters; the tables themselves weren't reached |
-| S5 | McCullough and others, *Propagation Analysis of Signal of Opportunity Measurements in Green Bank*, NTIA TM-26-583, August 2026, <https://doi.org/10.70220/k170rc50> | 169.5375 MHz, fixed transmitters, a calibrated vehicle receiver, forested mountains. ITM predicted too little loss, by a median of about 13 dB. The authors attribute this mainly to foliage and to terrain diffraction beyond ITM's double knife edge. | Publication page only; the PDF couldn't be fetched. No data link on the page. |
-| S6 | Recommendation ITU-R P.1812-8 (09/2025) | A revision newer than the P.1812-7 the repo cites. Section 3.2.1 with Table 2 (representative clutter heights, 15 m for trees and forest; first and last points stay at terrain height), section 3.2.2 (surface-height profiles; spacing under about 10 m may overestimate loss, over about 50 m gives no benefit over 3.2.1), delta-Bullington in section 4.3, smooth surface in section 5.6. The summary found no statement of what changed from P.1812-7. | Fetch summary |
-| S7 | ITU-R Administrative Circular CACE/1157 (5 September 2025) | The 2025 approvals in Study Group 3: P.1812-8, P.2001-6, P.617-6 and P.530-19 among 13 revisions. P.452, P.526, P.833 and P.2108 aren't in the list. | Read (Spanish text) |
-| S8 | "Estimating Rural Path Loss with ITU-R P.1812-7: Impact of Geospatial Inputs", arXiv:2501.11708 | Canopy-height data as a P.1812 section 3.2.2 surface profile, tested on Canadian and UK sets. The result is mixed: it helped for receivers at 10 to 16 m at 100 m spacing and didn't reliably beat the class default of 15 m for low receivers. Phase plan rev 3 already cites this result. | arXiv page summary |
-| S9 | Recommendation ITU-R P.833-10 (09/2021), section 2.1, eq. (1) | Excess loss for one terminal in woodland. Already coded and closed (B17, `path_vegetation_rev1.m`). | Search extract; repo code |
-| S10 | ITS legacy radio propagation data page | The five data sets on the page are all in the repo already (Phase 2 and long-term) or in Tier B (Phase 1, low antenna). No new in-range set. | Read |
-| S11 | USGS Historical Topographic Map Collection, and "USGS Land Cover - Woodland Downloadable Data Collection" | Scanned 1:24,000 quadrangles carry a woodland tint flag in their metadata. The woodland collection is a public product "depicting woodland on topographic maps", dated 1970 to 2012; its source map dates aren't stated on the metadata page. | Metadata pages only |
-| S12 | Lee, Barber and Willett, "Distribution-free inference with hierarchical data", arXiv:2306.06342; Dunn, Wasserman and Ramdas (2022), cited there | Prediction intervals when data come in groups (here: rows in paths in sites). The guarantees need many exchangeable groups. | Abstract only |
-| S13 | ITS mid-band clutter measurements (ISART 2024 tutorial; Kozma and Cotton, EuCAP 2023) | Five public 3.5 GHz clutter data sets. They're Tier C: a 707 without a calibrated clutter model can't be tested on them. | Search results only; the repositories couldn't be opened from this session |
-| S14 | Ofcom, "UK radiowave propagation measurement data for frequencies below 6 GHz" (2019) | Unchanged from data proposal item D2: public, six frequencies, needs a human check on Ofcom's site. | Search results only |
+| S1 | DeMinco, McKenna and Johnk, *A Comparative Analysis of Multiple Knife-Edge Diffraction Methods*, NTIA TR-26-580, October 2025, <https://doi.org/10.70220/hlmdk1sf> | Vogler's multiple knife-edge loss as the reference for Bullington, Epstein-Peterson, Deygout and Giovaneli, up to six edges; 50 cases at 1500 MHz with full geometry (Tables 12 and 13) and Vogler values (Tables 17 and 18); a selection measure (FTFP). It recommends no single method, judges Bullington unsuitable for general use, and says sums over grazing edges overstate the loss. Its section 6 tables give geometry only; measured values are in figures. The repo has used Table 17 cases 21 to 25 (B16). | Planner: first 200,000 of 234,725 characters. Red team: tables and section 6, structure only |
+| S2 | Vogler, NTIA TR-81-86 (1981), TR-83-124 (1983), TR-82-108 (1982) | The attenuation function, its Fresnel-Kirchhoff derivation, and a comparison with observed loss. TR-82-108's abstract says the knife-edge predictions tend to overestimate received signal. | Abstracts; TR-83-124 sections 2 and 3 are coded for N = 2 |
+| S3 | Nguyen, Phan, Mansour, Coatanhay and Marsault, "On the proof of recursive Vogler algorithm for multiple knife-edge diffraction", IEEE Trans. Antennas Propag. | A derivation of Vogler's recursive series | Abstract only; volume TODO |
+| S4 | Longley, Reasoner and Fuller, OT/TRER 16 (1971) | Table 2 lists antenna heights above ground (HTG, HRG, in m) on the same rows as the observed loss. Table 1 lists coordinates. Polarization appears nowhere. | Column keys; the red team saw heights on the first table page |
+| S5 | McCullough and others, NTIA TM-26-583, August 2026, <https://doi.org/10.70220/k170rc50> | 169.5375 MHz in forested mountains near Green Bank. ITM predicted too little loss, by a median of about 13 dB. The authors attribute this mainly to foliage and to diffraction beyond ITM's double knife edge, without separating the two. No data release is stated. | Planner: publication page. Red team: PDF |
+| S6 | Recommendation ITU-R P.1812-8 (09/2025), 30 MHz to 6 GHz | The repo already cites it (B18, B20, B21). Section 3.2.1 with Table 2 (15 m for trees and forest; first and last points at terrain height), section 3.2.2 (surface-height profiles). Against P.1812-7 the red team found one added sentence in section 3.2.1 and no change to section 3.2.2 or Table 2. Section 3.2.1 warns that a profile raised to the physical clutter height overstates loss where energy passes between objects. | Fetch summary; red team read sections 3.2, 4.3 and 5.6 |
+| S7 | ITU-R Administrative Circular CACE/1157 (September 2025) | The 2025 Study Group 3 approvals: P.1812-8, P.2001-6, P.617-6 and P.530-19 among 13 revisions. It says nothing about 2026. | Read |
+| S8 | **Recommendation ITU-R P.2108-2 (11/2026)**, <https://www.itu.int/rec/R-REC-P.2108/en> | In force; P.2108-1, which 707's clutter term cites, is superseded. The red team compared section 3.1 in both and found the constants, the table and the 0.03 to 3 GHz range identical. | Status page (planner); section 3.1 (red team) |
+| S9 | "Estimating Rural Path Loss with ITU-R P.1812-7: Impact of Geospatial Inputs", arXiv:2501.11708 | Canopy-height data as a P.1812 surface profile, on Canadian and UK sets, with P.1812's own diffraction model. Mixed: it didn't reliably beat the class default of 15 m for low receivers. | arXiv page summary |
+| S10 | ITS legacy radio propagation data page | Six sets. The four path-loss sets are in the repo (Phase 2, long-term) or in Tier B (Phase 1, low antenna). No new in-range set. | Read |
+| S11 | USGS Historical Topographic Map Collection; "USGS Land Cover - Woodland Downloadable Data Collection" | The collection's woodland field is a flag for the whole sheet. The woodland product is dated 1970 to 2012. Neither gives 1960s woodland extents without classifying scans. | Metadata pages; red team read the collection's specification |
+| S12 | Lee, Barber and Willett, arXiv:2306.06342; Dunn, Wasserman and Ramdas (2022), cited there | Prediction intervals for grouped data. The guarantees need many exchangeable groups. | Abstract |
+| S13 | ITS mid-band clutter measurements (ISART 2024 tutorial; Kozma and Cotton, EuCAP 2023) | Public clutter data sets in several bands. Tier C: they need a clutter model that 707 doesn't have. | Search results; the repositories couldn't be opened |
+| S14 | Ofcom, UK propagation measurement data below 6 GHz (2019) | Unchanged from data proposal item D2: needs a human check on Ofcom's site. | Search results |
 
-Not found: a public release of the Green Bank data, a new revision of
-P.452, P.526, P.833 or P.2108 since the ones the repo cites, or any public
-in-range measurement set that the repo or Tier B doesn't already hold.
+Not found, and confirmed by the red team's own search: a public release
+of the Green Bank data, and any public in-range path-loss set that the
+repo or Tier B doesn't already hold. P.452-18, P.833-10 and P.526-16 are
+still the versions in force.
 
 ## 3. Assumptions checked against the code and the data
 
-Checked on main at 1735ffa, 2026-12-01.
+Checked on main at 1735ffa. The red team recomputed every count.
 
 | # | Assumption | Check |
 | --- | --- | --- |
 | A1 | 707's diffraction term is A_ref = L_ba + max(A_s − L_bs, 0), with L_ba the multi-edge loss on the actual profile | `itm_variant/itm_p2p_core_exp.m` lines 978, 990 and 1016 |
-| A2 | The cascade is L = J(ν_p) + T [J(ν_t) + J(ν_r) + C], C = 10 + 0.04 D (D in km), T = 1 − exp(−J(ν_p)/6), so it uses at most three edges | `itm_variant/multi_edge_diffraction_rev1.m` header lines 80 and 81; code lines 235 to 239 |
-| A3 | The three edges, their ν and their isolation weights are exported per row, report-only | `itm_p2p_core_exp.m` line 1033; `experiments/D39-secondary-edges-canopy/edges_rev2.csv` (12,570 rows, `%.17g`) |
-| A4 | A two-screen Vogler function exists and is tested | `itm_variant/vogler_two_screen_rev1.m`; `itm_variant/tests/test_diffraction_rev1.m` |
-| A5 | Rows with two or three active edges (weight above zero) among siting-O uncensored rows | Counted from `edges_rev2.csv`: R1 2,092 of 3,481; R2 1,279 of 2,328; R3 1,462 of 5,149; VA 1,013 of 1,612 |
-| A6 | Archived per-row predictions exist for 707, stock and the Bullington arm | `experiments/707r-rescore-screen36/`, `R03-delta-bullington-clutter-at-r/`: `predictions_phase2.csv` (link, set, censored, measured, ITM, variant) and `predictions_longterm.csv` |
-| A7 | Phase 2 folds are the four sites; long-term folds are five groups of receiver sites | `data/build_links_rev1.m` line 184; 548 long-term rows in folds of 109 or 110 |
-| A8 | Rows and paths by site | From `data/links/phase2_links_rev1.csv`: R1 4,489 uncensored and 280 censored on 59 paths; R2 2,560 and 1,184 on 45; R3 5,149 and 0 on 57; VA 2,562 and 581 on 354 |
-| A9 | 376 long-term rows are dropped for a missing antenna height | `data/links/longterm_dropped_rev1.csv`; filter order in `data/private/lt_read.m` lines 74 to 81 |
-| A10 | **Recovering the heights alone recovers almost nothing.** The height test runs before the polarization, coordinate and over-sea tests. Of the 376 rows, only 4 pass every later test. Another 58 fail only because the archive gives no polarization. The rest have no coordinates or are over sea. | Counted from `data/raw/longterm.zip` with the builder's own parse, metadata only: 62 rows on 48 paths, none of which has a profile yet; 17 rows at 1 GHz and above; 22 rows in the US, 13 in France, 12 in Germany |
+| A2 | The cascade is L = J(ν_p) + T [w_t J(ν_t) + w_r J(ν_r) + C], C = 10 + 0.04 D (D in km), T = 1 − exp(−J(ν_p)/6), with isolation weights w. It uses at most three edges. | `itm_variant/multi_edge_diffraction_rev1.m` lines 238 to 240. Lines 234 to 236 are the report-only arm without C |
+| A3 | The three edges, their ν and their weights are exported per row, report-only, for all 12,570 siting-O uncensored rows, including all 1,427 B36 R1 rows. No censored row is in the file. | `itm_p2p_core_exp.m` line 1033; `experiments/D39-secondary-edges-canopy/edges_rev2.csv` |
+| A4 | The cascade without C is archived per row | `experiments/D38-cascade-parts-landcover/parts_rev1.csv`, column `Lba_U`; `Lba_C2 − Lba_U` equals T·C to 1e-13 dB |
+| A5 | A two-screen Vogler function exists and is tested | `itm_variant/vogler_two_screen_rev1.m`; `itm_variant/tests/test_diffraction_rev1.m` |
+| A6 | Rows with two or three active edges among siting-O uncensored rows | R1 2,092 of 3,481; R2 1,279 of 2,328; R3 1,462 of 5,149; VA 1,013 of 1,612. A weight above zero always carries loss, so the count is well defined. |
+| A7 | E1's population: B36's R1 rows with two or three active edges | 980 rows on 29 paths: 569 with two edges (25 paths) and 411 with three. T·C averages 7.40 dB there; the secondary edges average 3.5 dB. 29 % of the rows have an active secondary edge with a weight under 0.5. |
+| A8 | `"deygout_isolated"` (702, 705, 708) is the cascade's edges and weights without C and T | `multi_edge_diffraction_rev1.m` lines 104 to 109 |
+| A9 | Archived per-row predictions exist for stock, 707 and the Bullington arm, with path, site and the censored flag | `experiments/707r-rescore-screen36/` and `R03-delta-bullington-clutter-at-r/`: `predictions_phase2.csv` (16,805 rows), `predictions_longterm.csv` |
+| A10 | Rows and paths by site | R1 4,489 uncensored and 280 censored on 59 paths; R2 2,560 and 1,184 on 45; R3 5,149 and 0 on 57; VA 2,562 and 581 on 354 |
+| A11 | 376 long-term rows are dropped for a missing antenna height, and the height test runs before the later tests | `data/links/longterm_dropped_rev1.csv`; `data/private/lt_read.m` lines 74 to 81 |
+| A12 | **Recovering the heights recovers almost nothing.** Of the 376 rows, 4 pass every later test. With a rule for unknown polarization, 62 rows pass the first-stage tests and 50 rows on 38 paths also pass the 5 % distance test (`lt_read.m` line 112). None has a profile. | Counted from `data/raw/longterm.zip` with the builder's parse, metadata only |
 
-A10 corrects FRAMEWORK.md's TODO ("376 rows ... would recover data") and
-phase plan rev 3's "up to 69 % more long-term rows". The ceiling is 62 rows
-(11 %), and 4 rows without a rule for unknown polarization. The quantile
-values of those rows weren't read; "no median" and the distance test
-(`lt_read.m`) may remove more.
+A12 corrects FRAMEWORK.md's TODO ("376 rows ... would recover data") and
+phase plan rev 3's "up to 69 % more long-term rows". The ceiling is 50
+rows (9 %). The quantile values weren't read, so "no median" may remove
+more.
 
-## 4. Experiments, ranked
+## 4. Experiments
 
-Rank is by what a result would change, then by cost. Batch numbers are
-placeholders.
+### E1 (B40). What the cascade adds beyond the coupled knife-edge field
 
-### E1 (B40). A Vogler reference for the cascade's secondary edges
-
-- **Question.** On the same edges 707 picks, is the cascade's loss the
-  loss of the coupled knife-edge field, or does its arithmetic add loss
-  the field doesn't have?
+- **Question.** On R1's gentle rows, is the cascade's secondary-edge sum
+  the loss of the coupled knife-edge field over the same edges?
 - **Physics and source.** Vogler's multiple knife-edge attenuation
-  function (S2), which NTIA uses as the reference for the graphical
-  methods (S1). The cascade is ITU-R P.526-11 section 4.4.2 with the
-  isolation weights of P.526-16 section 2.5 (A2).
-- **Nearest closed attempts, and the difference.** B16a used the N = 2
-  function on one path (R2-020) to locate the principal-edge jump. B37 to
-  B39 split the cascade into parts but had no reference: the PE failed its
-  wide-angle test (B37). Knife edges in free space need no terrain
-  transformation, which is what failed there. Phase plan rev 5 closed the
-  multi-edge family for scored candidates. E1 scores nothing; it asks
-  whether R1's excess is arithmetic or physics.
-- **Stage A, published cases, no new solver.** Run the cascade arithmetic,
-  Bullington, Deygout and Epstein-Peterson (all already in
-  `multi_edge_diffraction_rev1.m`) on TR-26-580's 50 cases and compare
-  with its tabulated Vogler values. Population: 50 published cases, up to
-  six edges, examples at 1500 MHz. Check first: reproduce the report's own
-  Epstein-Peterson and Deygout values on at least five cases to 0.1 dB, to
-  show the geometry is entered the way the report means it.
-- **Stage B, development edges, model only.** Write a three-edge Vogler
-  function. Tests are committed first and fail before the code exists:
-  N = 1 equals J(ν); N = 2 equals `vogler_two_screen_rev1` to 1e-6 dB;
-  three-edge cases from TR-26-580 Tables 17 and 18 to 0.1 dB; reversal;
-  an edge far below the ray leaves the loss unchanged. Then compute
-  D = L_ba(cascade) − L(Vogler on the same active edges) per row.
-  - Deciding population: B36's R1 rows with two or three active edges
-    (a subset of the 1,427 rows on 29 paths; the count is fixed in the
-    batch before any D is computed).
-  - Reported beside it, each on its own: R2, R3 and VA siting-O
-    uncensored rows with two or three active edges (A5).
-- **Stage C, published measured paths, one shot.** TR-26-580 section 6
-  tabulates geometry and measured loss for multi-edge paths (Deygout's 10
-  paths at 160 to 2450 MHz; 63rd Street in Boulder, six edges, 183 to
-  2260 MHz; Table Mountain, four edges). Predictions from the cascade,
-  Bullington and the three-edge Vogler are committed with a hash before a
-  measured value is read. Population: about 13 paths; n is small and the
-  result is descriptive. The fetch summary in this session reported error
-  ranges of the report's methods, not measured values.
-- **Draft rule for Stage B** (95 % interval over paths, seed fixed in the
-  batch; 1 dB margin as in the post-B32 protocol):
+  function (S2), NTIA's reference for the graphical methods (S1).
+- **Statistic.** D_U = `Lba_U` − L(Vogler on the same active edges), the
+  cascade **without C** (A4). Vogler takes each active edge in full, so on
+  rows with a weight under 1, D_U also tests the isolation weight. T·C is
+  reported as its own line. `Lba_C2` − `Lba_U` = T·C holds by
+  construction and isn't evidence.
+- **What is already known, and how.** To test the first version's rule, a
+  reviewer computed the 569 two-edge rows with a SciPy two-screen Vogler.
+  D_U is −0.14 dB (−0.63 to +0.31; 25 paths). With C in the statistic, as
+  the first version had it, the result was +6.92 dB (+5.57 to +8.21),
+  which is C and not the edges. By weight: +0.52 dB on the 258 rows whose
+  secondary weight is 1, and −0.68 dB on the 311 rows where it's below 1.
+  This look wasn't registered. Nobody has computed the 411 three-edge
+  rows.
+- **Nearest closed attempts, and the difference.** 702, 705 and 708 are
+  scored forms without C and T; each failed the censored gate. 706 is
+  Bullington without its own correction; it failed too. B16a used the
+  N = 2 function on two R2 path IDs to locate the principal-edge jump.
+  Phase plan rev 4 closed the Vogler oracle as a model. B37 to B39 split
+  the cascade into parts with no reference. E1 scores nothing and
+  proposes no model. It supplies the reference B39 lists under "Not
+  done".
+- **Stage A, published cases.** TR-26-580 cases 16 to 25 only, the cases
+  that the repo's two-edge and three-edge methods can represent. Knife
+  edges are entered as tops with one ground sample at 0 m between
+  neighbors, because the isolation weights need a valley sample. First
+  compute the spread between the Vogler values of the cases the report
+  calls reciprocal. That spread, not 0.1 dB, is the tolerance for every
+  comparison with the tables. Stage A reports numbers and has no label.
+- **Stage B, three-edge function.** Tests are committed first and fail
+  before the code exists:
+  - N = 1 equals the exact Fresnel knife-edge loss to 1e-6 dB. The repo's
+    J is the P.526-16 eq. (31) approximation and differs from it by up to
+    0.1 dB above ν = −0.78.
+  - N = 2 equals `vogler_two_screen_rev1` to 1e-6 dB.
+  - A third edge far below the ray leaves the N = 2 loss unchanged.
+  - Reversal of the path leaves the loss unchanged.
+  - Agreement to 0.05 dB with a separately written Fresnel-Kirchhoff
+    quadrature on 20 geometries drawn from the three-edge rows. No
+    published three-edge values were found, so this is the only outside
+    check, and it isn't independent of the planner's reading of S2.
+- **Populations.**
+  - Deciding: the 411 three-edge rows of A7 (the path count is fixed in
+    the batch before any D_U is computed).
+  - Confirmation in MATLAB of the unregistered look: the 569 two-edge
+    rows. Reported with the same labels; it can't count as a blind
+    result.
+  - Reported beside them, each on its own: R2, R3 and VA rows of A6.
+- **Draft rule** (95 % interval over paths, seed fixed in the batch,
+  1 dB margin and wording as in the post-B32 protocol):
 
   | Outcome | Condition on the deciding population |
   | --- | --- |
-  | Cascade over | Mean D ≥ +1 dB and the interval excludes 0 |
-  | Cascade under | Mean D ≤ −1 dB and the interval excludes 0 |
+  | Sum over | The whole interval of mean D_U lies above +1 dB |
+  | Sum under | The whole interval lies below −1 dB |
   | Agree | The whole interval lies inside ±1 dB |
   | Unresolved | Anything else |
 
-- **What each outcome changes.**
-  - Cascade over: the R1 excess is at least partly arithmetic. A sourced
-    alternative then exists (the coupled loss itself, or the TR-26-580
-    method that tracks it). The next step is a model-only delta for every
-    row and the history-matching screen, not a scored run.
-  - Agree or cascade under: the secondary-edge loss is what knife-edge
-    theory gives. The R1 over-prediction then lies outside the multi-edge
-    step, and the family closes with a physics reference instead of a
-    list of failed candidates.
-  - Unresolved: reported as such; no follow-up.
-- **Falsifier of the planner's reading.** The planner expects "cascade
-  over", because R1's secondary edges sit near grazing (ν around −0.4 in
-  `edges_rev2.csv`) and S1 reports that independent sums overstate the
-  loss of grazing edges. "Agree" falsifies that.
-- **Limits.** Knife edges aren't terrain: Vogler's function is a reference
-  for the arithmetic, not for the ground. Agreement with Vogler isn't
-  agreement with measurement (S2: knife-edge predictions tend to give too
-  little loss). The deciding population is one receiver site.
-- **Cost and approvals.** New code in `itm_variant/` (a function, not
-  wired into the model) and `experiments/`. MATLAB batch job on the Mac.
-  No approval needed beyond a registered batch.
-- **Prior.** Cascade over 55 %, agree 30 %, unresolved 10 %, cascade
-  under 5 %.
+- **What each outcome changes.** Every sentence is for R1's B36 rows and
+  the secondary-edge term only.
+  - Agree: on these rows the secondary-edge sum is the coupled
+    knife-edge loss. What the cascade adds beyond the knife-edge field is
+    T·C. The write-up's line "the secondary edges carry the R1 excess"
+    is reworded to say so. No model change follows.
+  - Sum over or sum under: reported for the three-edge rows. A follow-up
+    would need its own plan item.
+  - Unresolved: reported as such.
+- **Limits.** Knife edges aren't terrain. P.526-11 calls C an empirical
+  correction, and knife-edge predictions tend to give too little loss on
+  real paths (S2), so agreement with Vogler says nothing about which arm
+  is closer to measurement. Run 708 already answers that for R1 and R2
+  (section 1). One receiver site.
+- **Cost and approvals.** A function in `itm_variant/` that isn't wired
+  into the model, a script in `experiments/`, and a MATLAB batch job. No
+  outside data is read.
+- **Prior.** Agree 65 %, unresolved 20 %, sum under 10 %, sum over 5 %.
+  The first version's prior (55 % for "cascade over") was the planner's
+  error: it counted C as edge loss.
 
-### E2 (B41). The margin a user needs, tested at a site the margin never saw
+### E2 (B41). The margin each model needs at a site it wasn't fitted to
 
-- **Question.** If someone uses 707 or stock ITM at a new site, what
-  margin covers 80 % and 90 % of measured losses, and does that margin
-  hold?
+- **Question.** With a margin taken from three Phase 2 sites, how often
+  does the fourth site's measured loss fall outside it, and how large a
+  margin would each model have needed there?
 - **Why.** The composite is an RMS on four sites. A spectrum analysis
-  uses a prediction plus a margin, and nobody has checked what margin
-  either model needs or whether it transfers between sites.
-- **Method.** Archived residuals only (A6); no model run. For each
-  Phase 2 site in turn, take the residual quantiles from the other three
-  sites, with every path weighted equally, and apply them to the held-out
-  site. Report achieved coverage on each side and the interval width, for
-  707 and for stock. Repeat on the long-term rows at 50 % of time by fold
-  (A7). Grouped-data inference is S12.
-- **Censored rows.** A censored row is a lower bound on loss. On each
-  side it counts as covered, violated or unknown, and coverage is reported
-  as a pair of bounds. Nothing is imputed.
-- **Draft rule, per model.** "Transfers" if achieved coverage is within
-  10 points of nominal at all four held-out sites, counting unknowns both
-  ways. "Doesn't transfer" otherwise, naming the sites. If the two bounds
-  straddle the limit at a site, that site is "not determined" and the
-  model's label is "not determined" unless another site already fails.
-  707 against stock: the paired difference in width at equal nominal
-  coverage, by held-out site, with no pooled number.
-- **Limits.** Four sites give four tests per model, so this is
-  descriptive. S12's guarantees don't apply with three calibration
-  groups, and none is claimed. Phase 2 is development data that many
-  batches have read, and 707 was selected on it, so 707's margin here is
-  optimistic. The margin is for these antenna heights, frequencies and
-  terrain types.
-- **Decision it changes.** How the write-up states usable accuracy, and
-  whether "707 is 3.5 dB better on the composite" also means a narrower
-  margin at an unseen site. Results leave the repo only after Nick's
-  read.
+  uses a prediction plus a margin. Nobody has tabulated the margin
+  either model needs. No earlier margin or coverage study is in the LOG,
+  the batches or the proposals.
+- **Method.** Archived residuals only (A9), e = measured − predicted at
+  50 %. No model run.
+  - Two one-sided statements, each at 80 % and 90 %: side L, "measured
+    loss isn't more than m below the prediction" (the interference side),
+    and side H, "measured loss isn't more than m above it".
+  - Calibration on the other three sites, in two views: equal weight per
+    path, and equal weight per site. With path weights VA is 75 to 78 %
+    of the calibration weight whenever another site is held out, so both
+    views are reported and neither decides alone.
+  - A censored row is a lower bound on loss. Every margin and every
+    coverage is computed twice, with each censored residual at its bound
+    and at +∞. If the two differ, the pair is reported as a range.
+  - Needed margin: for each held-out site, model, side and level, the
+    margin that would have given nominal coverage on that site. 707 is
+    compared with stock on this figure, by site.
+  - Long-term rows by fold at 50 % of time: reported, with no label.
+- **Draft labels,** one per model, side, level, view and held-out site:
+  "under-covers" if the upper bound of coverage is more than 10 points
+  below nominal; "over-covers" if the lower bound is more than 10 points
+  above; "within" if both bounds are inside ±10 points; "not determined"
+  otherwise. There is no pooled label.
+- **What is already known.** Dry runs by both reviewers, under their own
+  choices, show both models under-covering at R2 and over-covering at R3
+  at 80 %. The headline is therefore predictable. The deliverable is the
+  table of margins, not a verdict.
+- **Limits.** Four sites give four tests. S12's guarantees don't apply
+  with three calibration groups, and none is claimed. 707 was selected
+  on these sites, so its margins here are optimistic. The margins are for
+  these antenna heights, frequencies and terrain types.
+- **Decision it changes.** How the write-up states usable accuracy.
+  Results leave the repo only after Nick's read.
 - **Cost and approvals.** One Python script on archived files. None.
-- **Prior.** Neither model transfers at R2 (70 %). 707's 90 % width is
-  narrower than stock's at three or more held-out sites (60 %).
 
-### E3 (B42). The R2 canopy lead: a date gate, one published form, a screen
+### E3. Canopy as a surface-height profile: withdrawn
 
-- **Question.** Can the one-site association in B39 be turned into a
-  sourced term that survives the screen, or should the lead close?
-- **Gate G1, canopy date (data only).** LANDFIRE EVH is from 2016; Phase 2
-  was measured in 1965 to 1967 (S10). Compare woodland presence in each R2 path's
-  first-Fresnel footprint between a 1960s map source (S11) and EVH.
-  Population: R2's 39 siting-O paths. Draft rule: if the woodland state
-  differs on more than 20 % of footprint samples for more than a quarter
-  of the paths, the canopy input is "not dated" and E3 stops there, with
-  the lead closed as untestable on these inputs. If no 1960s source
-  covers at least 30 of the 39 paths, the gate result is "no source" and
-  E3 also stops. Otherwise it proceeds.
-- **Stage 2, model only.** One form: a surface-height profile, ITU-R
-  P.1812-8 section 3.2.2 (S6), with EVH canopy height added to the
-  terrain at interior points in the cascade's actual-profile term only
-  (A1). Terminals stay at terrain height, as section 3.2.1 says for the
-  first and last points.
-- **Nearest closed attempts, and the difference.** 1806 put 15 m on every
-  NLCD woodland sample (the section 3.2.1 form) and was CERTAIN_HARM at
-  the screen. B17 applied P.833-10 eq. (1) along the terminal rays and
-  was CERTAIN_HARM. B30 used EVH near the terminals only. This form uses
-  the mapped height, zero where EVH has no trees, along the whole path.
-  S8 tested the same form elsewhere with mixed results, so it's a real
-  test with a low prior.
-- **Draft rule.** Run the history-matching screen on the model-only
-  deltas. CANNOT_PASS or CERTAIN_HARM closes the lead. NOT_RULED_OUT goes
-  to Nick as a request to lift the stop for one scored run, with k raised
-  by one. A second check is reported beside the verdict: on R2 rows, the
-  slope of 707's error against the form's added loss, with the interval
-  over paths (supportive if the interval lies between −1.5 and −0.5; the
-  screen decides either way).
-- **Falsifier.** CERTAIN_HARM at R1, where forest covers 18 % of profile
-  samples and 707 already predicts too much loss.
-- **Outside context, not evidence for this data.** S5 reports ITM short
-  by a median of about 13 dB in forested mountains at 169.5 MHz.
-- **Cost and approvals.** G1 needs a small data addition under
-  `experiments/` (as D30's EVH was), so it needs Nick's approval. Any
-  scored run needs the stop lifted.
-- **Prior.** G1 passes 50 %. Given a pass, NOT_RULED_OUT 30 %. A keep,
-  given both, under 30 %. Overall under 5 %.
+The first version proposed LANDFIRE EVH canopy height added to the
+profile for the cascade's actual-path term, behind a gate on the canopy's
+date. The review showed it shouldn't run:
 
-### E4 (B43). The dropped long-term rows as a small one-shot validation set
+- It is 1806 with a different height map. 1806 added 15 m on NLCD
+  woodland to interior samples for L_ba only and was CERTAIN_HARM (B18).
+  At R2 the two maps add nearly the same height (7.78 m against 7.95 m on
+  average), and every R2 siting-O path has trees of 10 m or more on the
+  sample next to the receiver.
+- A reviewer's port gives a larger L_ba change than 1806 at R1, R2 and VA
+  (not rerun by the planner).
+- Nick's decision 6 (2026-11-24) holds the canopy-height data unless 1806
+  survives the screen. It didn't.
+- The date gate couldn't work: it compared woodland presence, the form
+  uses height, and no source found gives 1960s extents (S11).
+- P.1812-8 stops at 6 GHz (S6); 572 of R2's 3,744 rows are at 9190 MHz.
 
-- **Question.** Does 707's long-term level and shape hold on rows no
-  batch has scored?
-- **Supply (A10).** At most 62 rows on 48 new paths, and only if OT/TRER
-  16 Table 2 lists heights for them (S4). 58 of the 62 have no
-  polarization in the archive or the report.
-- **Stage 0, metadata only.** Read HTG and HRG from Table 2 for the 62
-  rows. Match a table row to an archive row only when path number,
-  frequency and distance agree uniquely; an ambiguous match is dropped
-  and counted. A second reader checks every value.
-- **Stage 1, model only.** Build the 48 profiles the way the long-term
-  profiles were built (`data/SOURCES.md`), stored under `experiments/`.
-  Run stock ITM with H and with V. A row is eligible if the two differ by
-  less than 0.5 dB at every scored percentage; the rule uses no measured
-  value. Apply D01's screen rule (record says line of sight, profile
-  blocks the ray) as the frozen set does.
-- **Stop rule.** Fewer than 30 eligible rows or fewer than 20 paths:
-  close as "not recoverable" and correct FRAMEWORK.md's TODO by PR.
-- **Stage 2, one shot.** Predictions for stock, 707 and R03 are committed
-  with a hash before a quantile is read. Level and shape as `score_rev1`
-  defines them, paired over paths. Draft rule on the level difference
-  707 − stock: A (707 better, interval excludes 0), B (stock better,
-  interval excludes 0), C (interval includes 0). The 707 − R03 contrast
-  is reported beside it, because the two differ by 4.1 dB on the
-  development rows (19.1 against 15.0).
-- **Limits.** Same era and archive as the development rows, and ITM's
-  time variability was drawn from this data family, so it's an in-family
-  check. Unknown polarization is handled by a model rule, which a reader
-  may not accept. 48 paths can resolve only a large difference; the batch
-  must first estimate, from 48-path subsamples of the 325 development
-  paths, what difference it could resolve.
-- **Cost and approvals.** Hand digitizing with a second check, 48 terrain
-  builds on the Mac, and it spends the set. Nick's approval.
-- **Prior.** Fewer than 30 eligible rows 45 %. If it runs: C 50 %, A
-  40 %, B 10 %.
+The R2 canopy association stays on record as a one-site observation that
+stock ITM shares. No sourced form for it is known.
 
-## 5. Source reads that come first
+### E4. The dropped long-term rows as a one-shot set: not recommended
 
-Each is one reading task with a yes or no result, and none needs approval.
+- Supply is at most 50 rows on 38 new paths (A12), 46 of them with no
+  polarization in the archive or in OT/TRER 16.
+- Power: with 48 paths drawn from the development rows, the 707 minus
+  stock level interval excludes zero in 46 % of subsamples, and in 22 %
+  with 30 paths. That is for the in-sample difference 707 was selected
+  on.
+- Cost: hand digitizing from a table that shows the observed loss on the
+  same rows, 38 terrain builds with a human-owned builder that writes to
+  `data/`, both frozen screen rules (D01 and the terminal-geometry rule),
+  and it spends the rows.
 
-| Read | Feeds | Result that matters |
-| --- | --- | --- |
-| R-a: TR-26-580 at page level: sections 3.1, 3.3, 5 and 6, Tables 12, 13 and 17 to 24 | E1 | Whether the case geometry can be entered exactly, and whether the measured-path tables give loss per frequency |
-| R-b: P.1812-8 against P.1812-7, sections 3.2, 4.3 and 5.6 | E3 | Changed or unchanged. Phase plan rev 5 lists a new P.1812 surface as evidence that would reopen R1 (B21). |
-| R-c: TM-26-583 in full, in the built-in browser | E3, section 7 | Whether the data is released, and how the authors separate foliage from diffraction |
-| R-d: OT/TRER 16 Table 2, a sample of 10 of the 62 rows, heights only | E4 | Whether the heights are listed at all. If not, E4 closes at no cost. |
+If Nick wants it anyway, the batch must mask the loss columns during
+digitizing, apply the distance test and both screen rules, commit
+predictions for H and for V, and name an outcome for rows without a
+median.
+
+## 5. Source reads
+
+| Read | State |
+| --- | --- |
+| TR-26-580 at page level | Done by the red team for structure: the 50 cases can be entered; section 6 has no measured-loss table. Open: the reciprocal-pair spread that E1 Stage A needs. |
+| P.1812-8 against P.1812-7 | Done by the red team: one added sentence in section 3.2.1. Nothing reopens B21. |
+| TM-26-583 in full | Done by the red team: no data release; foliage and diffraction aren't separated. |
+| **P.2108-2 against P.2108-1, section 3.1, page by page** | **Open, and new.** If section 3.1 is unchanged, update the citation in `itm_variant/` comments and the write-up draft. README.md and FRAMEWORK.md need a PR that Nick merges. |
+| P.526-11 eq. (49) to (52) against the code | Done by the red team (matches). It was owed since B01. |
 
 ## 6. Considered and excluded
 
 | Idea | Why not |
 | --- | --- |
-| P.833-10 eq. (1) applied to path segments whose Fresnel zone meets canopy | Section 2.1 is for a terminal inside woodland. Using it mid-path would name a source for something the source doesn't say (CLAUDE.md, naming rule). B17's form of it was CERTAIN_HARM. |
-| Giovaneli, or the FTFP selector, as a scored candidate now | The multi-edge family is closed for scored candidates (rev 5) and the stop stands. E1 decides first whether the arithmetic is the problem at all. |
-| An N-edge Vogler solver for up to six edges | The cascade uses three edges (A2). Stage A covers more edges with published values. Only worth building if E1 returns "cascade over". |
-| Recovering the 376 long-term rows as development data | A10: the ceiling is 62 rows, and adding them would change the composite's definition. E4 uses them once instead. |
-| ITS mid-band clutter sets (S13), Ofcom (S14), Green Bank (S5) as outside tests now | Tier C sets need a clutter model 707 doesn't have; Ofcom waits on a human check; no Green Bank data link was found. Kept on the watch list in section 7. |
-| A seasonal or leaf-state term | R4's visits (B35 E3) and OT 75-74's periods (B33) show shifts, but Phase 2's link table has no date, and B34 closed the period contrasts as not identifiable. |
-| Another PE reference | Stopped at the wide-angle terrain test (B37). E1's reference needs no terrain transformation. |
-| More calibration of 707's constants, troposcatter or time-variability swaps | Closed: B28, B29, 1301, 1901, B13 to B15. |
+| E1 Stage C, published measured multi-edge paths | TR-26-580 tabulates no measured loss, and the report's stated error ranges already bracket the values, so it couldn't be blind. |
+| An N-edge Vogler solver for up to six edges | The cascade uses three edges (A2). |
+| Giovaneli, or the FTFP selector, as a scored candidate | The multi-edge family is closed for scored candidates (rev 5), and 708 shows what removing C does. |
+| P.833-10 eq. (1) on path segments whose Fresnel zone meets canopy | Section 2.1 is for a terminal inside woodland. B17's form was CERTAIN_HARM. |
+| Recovering the dropped long-term rows as development data | A12, and it would change the composite's definition. |
+| Mid-band clutter sets, Ofcom, Green Bank as outside tests | Tier C needs a clutter model; Ofcom waits on a human check; Green Bank has no data release. |
+| A seasonal or leaf-state term | The Phase 2 link table has no date. B34's season closure (D34a) hasn't been run; phase plan rev 6 recommends closing the period contrasts as not identifiable. |
+| Another PE reference | Stopped at the wide-angle terrain test (B37). |
+| More calibration, troposcatter or time-variability swaps | Closed: B28, B29, 1301, 1901, B13 to B15. |
 
-## 7. Order, gates and watch list
+## 7. What the review leaves open
+
+These are questions, not planned work.
+
+- **What should C depend on?** C and T put R2's mean right and R1's
+  4 dB too high (section 1). A correction that depended on the terrain
+  would have to be sourced. The candidates on record are rounded-crest
+  loss (ITU-R P.526-16 section 4.2; H06 is blocked on the radius
+  formula), canopy (no sourced form, E3) and censoring selection at R2,
+  where 32 % of rows are censored.
+- **Why keep the P.526-11 cascade?** The red team notes that later
+  revisions of P.526 replaced it (not verified by the planner), and
+  TR-26-580 finds Bullington unsuitable against Vogler. The scored
+  record is the only answer the repo has: the Bullington arms fail the
+  censored gate.
+- **707 against the arm without C.** Only the censored gate or an
+  independent score can choose between them. Phase plan rev 5 already
+  put that choice after the lockbox.
+
+## 8. Order
 
 ```text
-R-a ──> E1 Stage A ──> E1 Stage B ──> (over?) ──> deltas + screen ──> Nick
-                   └─> E1 Stage C (after predictions are hashed)
+E1 Stage A ──> E1 Stage B (tests, then code) ──> three-edge rows ──> label
 E2 (independent; archived files only)
-R-b, R-c ──> E3 G1 (Nick approves the data) ──> Stage 2 ──> screen ──> Nick
-R-d ──> E4 Stage 0 (Nick approves) ──> Stage 1 ──> stop rule ──> Stage 2
+P.2108-2 section 3.1 read ──> citation updates
 ```
 
-E1 and E2 share no data and can run in parallel. Stop condition for the
-set: every experiment has reached an outcome its rule names, or a gate
-has closed it.
+E1 and E2 share no data and can run in parallel. The set is done when
+E1 has a label its rule names and E2's table is written.
 
-Watch list (no action until something changes): a public release of the
-Green Bank measurements (S5); the Ofcom human check (S14); a revision of
-P.452, P.526, P.833 or P.2108.
+Watch list: a public release of the Green Bank measurements; the Ofcom
+human check; a revision of P.452, P.526 or P.833.
 
-## 8. Decisions for Nick
+## 9. Decisions for Nick
 
-1. **Run E1 and E2?** Neither needs data, a scored run or the lockbox.
-   Recommended: yes, E1 first.
-2. **E3's gate G1:** approve a 1960s woodland source under
-   `experiments/`? Recommended: only after R-b and R-c, and only if you
-   would consider lifting the stop for one candidate. If not, close the
-   canopy lead now.
-3. **E4:** approve spending the dropped long-term rows as a one-shot
-   set? Recommended: decide after R-d. The planner's view is that 62 rows
-   at most is a small return for the digitizing, and that FRAMEWORK.md's
-   TODO should be corrected either way.
-4. **Tier B.** Still the strongest test of transfer, and still yours to
-   run.
+1. **Run E1 and E2?** Both are small, score nothing and read no outside
+   data. Recommended: yes. Expect E1 to confirm what section 1 already
+   says and E2 to give a table.
+2. **Close the canopy lead?** E3 is withdrawn and decision 6 stands.
+   Recommended: yes.
+3. **E4:** leave the dropped long-term rows unused and correct
+   FRAMEWORK.md's TODO by PR? Recommended: yes.
+4. **P.2108-2:** approve the section 3.1 read and the citation updates?
+   Recommended: yes, before the write-up leaves the repo.
+5. **Tier B.** After this review it is the one step that can add
+   information about 707 against the arm without C. Still yours to run.
 
-## 9. Not done
+## 10. Not done
 
-- No experiment was run and no measured value was read. A10 read row
-  metadata of dropped long-term rows (heights, polarization, coordinates,
-  frequency, distance), not their quantiles.
-- Every source in section 2 was read through a fetch summary. TR-26-580's
-  last 34,725 characters, OT/TRER 16's tables, TM-26-583's PDF and the
-  mid-band clutter repositories weren't opened.
+- No experiment was run by the planner. A12 read row metadata of dropped
+  long-term rows, not their quantiles.
+- **Unregistered looks exist.** The reviewers previewed E1 Stage B on the
+  two-edge rows, ran E2 dry runs and computed the EVH form's L_ba
+  change. All are model output or development data. The batches must
+  record them.
+- The planner reran the reviewers' scripts for A7, the two-edge preview,
+  the height statistics, the calibration weights, the 50-row count and
+  the power estimate. It didn't rerun the EVH L_ba port, and it didn't
+  compare P.2108-1 with P.2108-2 itself.
+- The reviewers are from the planner's model family. No seeded-error
+  check of the reviewers was run.
+- TR-26-580's last 34,725 characters and the mid-band clutter
+  repositories weren't opened by the planner.
+- Planner-chosen limits, to be listed as such in each batch: E1's 1 dB
+  margin, 1e-6 dB and 0.05 dB tolerances, 20 geometries and the choice
+  of cases 16 to 25; E2's 80 % and 90 % levels and the 10-point band.
 - The priors are judgments, not computed numbers.
-- E2's 10-point limit, E3's 20 % and one-quarter limits, E4's 0.5 dB and
-  30-row limits and the 1 dB margin are planner-chosen. Each batch must
-  list them as such.
-- TR-26-580's Stage C tables may not give what Stage C needs; R-a
-  settles that.
-- Whether the woodland sources cover R2's quadrangles in a 1960s edition
-  wasn't checked.
+
+## 11. Red-team disposition
+
+| # | Finding | Disposition | What changed |
+| --- | --- | --- | --- |
+| RT-01 | E1 decided on a quantity that contains C | Accepted | D_U is defined on the arm without C; T·C is a separate line; weights are handled by strata; the preview is disclosed |
+| RT-02 | E3 is 1806 with another height map; decision 6; the gate can't work | Accepted | E3 withdrawn; decision 6 cited |
+| RT-03 | 708 already answers part of E1; outcome sentences overreach | Accepted | Section 1 states 708's result; 702, 705, 706 and 708 are nearest attempts; outcomes scoped to R1's B36 rows |
+| RT-04 | P.2108-2 is in force | Accepted | S8, section 5, decision 4 |
+| RT-05 | E2's rule can't run as written; headline predictable | Accepted | Sides, levels, two weight views, censoring on both sides, needed margin, no pooled label; dry runs disclosed |
+| RT-06 | Stage A can't run as described | Accepted | Cases 16 to 25, entry convention, tolerance from the reciprocal pairs, exact-Fresnel test |
+| RT-07 | Stage C has no tabulated measured loss | Accepted | Dropped |
+| RT-08 | E4 supply and power | Accepted | 50 rows on 38 paths; not recommended; conditions listed |
+| RT-09 | Statements stronger than their sources | Accepted | Sections 1, 4 and 6 reworded |
+| RT-10 | A2's lines and formula | Accepted | A2 |
+| RT-11 | Rule and section mismatches | Accepted | E1 uses the protocol's wording; section 10 lists every limit; the 39-path gate is gone with E3 |
+| RT-12 | Source slips | Accepted | S3, S5, S6, S10, S13 |
+
+No finding was rejected. Two of the review's hardest questions (what C
+should depend on, and why keep the cascade) aren't answered by any
+experiment here; section 7 records them.
 
 ## Sources
 
@@ -365,16 +396,19 @@ P.452, P.526, P.833 or P.2108.
 - NTIA TM-26-583: <https://www.its.ntia.gov/publications/details?pub=4634>
 - ITU-R P.1812-8:
   <https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.1812-8-202509-I!!PDF-E.pdf>
+- ITU-R P.2108: <https://www.itu.int/rec/R-REC-P.2108/en>
+- ITU-R P.526-11:
+  <https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.526-11-200910-S!!PDF-E.pdf>
 - ITU-R CACE/1157:
   <https://www.itu.int/dms_pub/itu-r/md/00/cace/cir/R00-CACE-CIR-1157!!PDF-S.pdf>
 - arXiv:2501.11708: <https://arxiv.org/abs/2501.11708>
-- ITU-R P.833-10:
-  <https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.833-10-202109-I!!PDF-E.pdf>
 - ITS legacy data: <https://its.ntia.gov/data/legacy-radio-propagation-data/>
 - USGS woodland collection:
   <https://data.usgs.gov/datacatalog/data/USGS:ea931b2b-ad6c-4ad3-bec7-e991b0081106>
 - arXiv:2306.06342: <https://arxiv.org/abs/2306.06342>
 - Repo records: `results/results.tsv`, `results/batch_stability.tsv`,
-  `experiments/batches/B35.md`, `B38.md`, `B39.md`,
-  `experiments/proposals/phase_plan_rev5.md`, `phase_plan_rev6.md`,
-  `what_paid_off_rev1.md`, `headroom_map_rev1.md`.
+  `experiments/batches/B18.md`, `B35.md`, `B38.md`, `B39.md`,
+  `experiments/LOG.md`, `experiments/proposals/phase_plan_rev3.md` to
+  `phase_plan_rev6.md`, `what_paid_off_rev1.md`,
+  `experiments/707-cascaded-isolated-clutter-at-r/summary.txt`,
+  `experiments/708-deygout-isolated-clutter-at-r/summary.txt`.

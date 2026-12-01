@@ -1734,3 +1734,13 @@ appended row 1804 to results/results.tsv
 - R4 is now used up as an untouched set. matlab_itm's Phase 2 comparison never scored it (no profiles).
 - Fresh reviewer: reruns byte-identical and an independent bootstrap reproduce every interval; amendment disclosed; overreaching readings (terminal term, leaf state, 230 MHz link) narrowed; Population columns and missing reports added.
 - Results: `experiments/batches/B35.md` section 6; `experiments/D35-r4-grove/`.
+
+## Plan: next experiments rev 1, with red team (planner, 2026-12-01; no run, no score)
+
+- Plan: `experiments/proposals/next_experiments_rev1.md`. Review: `experiments/proposals/next_experiments_red_team_rev1.md` (two independent reviewers; 12 findings, all accepted; 15 candidate findings dropped by the reviewers).
+- After the review two experiments remain, neither scored: E1 (three-edge Vogler reference for the cascade's secondary-edge sum, decided on the arm without C) and E2 (margins by held-out site from archived residuals). E3 (EVH canopy as a surface profile) is withdrawn: it is 1806 with another height map, and decision 6 holds that data. E4 (dropped long-term rows) isn't recommended.
+- Count correction: recovering antenna heights for the 376 dropped long-term rows recovers 4 rows; with a rule for unknown polarization, at most 50 rows on 38 paths. FRAMEWORK.md's TODO overstates this (a PR for Nick).
+- Source correction: ITU-R P.2108-2 (11/2026) is in force and P.2108-1 is superseded. The reviewer found section 3.1 unchanged; a page-level check is open before citations change.
+- Unregistered looks by the reviewers (model output and development data only): cascade without C minus two-screen Vogler on 569 R1 two-edge rows, −0.14 dB (−0.63 to +0.31); E2 dry runs; the EVH form's L_ba change. Any batch that registers E1 or E2 must record them.
+- Scored record restated: 708 (707's edges and weights without C and T) has R1 mean error −1.4 dB against 707's +4.1, and R2 −9.9 against −0.2; rejected at the censored gate (32.5 %).
+- `best` stays 707; k stays 9. Decisions 1 to 5 in the plan's section 9 are Nick's.
