@@ -15,8 +15,8 @@ the held-out score and pass the physics checks are kept.
 ## Where to run
 
 - MATLAB R2025b with Mapping Toolbox, through the MATLAB MCP server. On
-  Nick's Mac, repos live in `~/github/`. Contributors run on their own
-  computers; see [CONTRIBUTING.md](CONTRIBUTING.md).
+  Nick's Mac, repos live in `~/github/`. Contributors use the Python
+  evaluator in `py/` instead, anywhere; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Sibling repos the harness needs: `matlab_itm` next to this repo at the
   pinned commit (see `eval/itm_exp_paths_rev1.m`; set `ITM_EXP_MATLAB_ITM`
   if it's elsewhere), and, only for rebuilding data, `matlab_itu_p452` and
@@ -47,18 +47,16 @@ run_eval_rev1(Tag="000-baseline", Parity=true);
 
 ## Who you're working for
 
-If the person directing you isn't Nick (their GitHub handle isn't
-`nicklasorte`), they're a contributor. Follow
-[CONTRIBUTING.md](CONTRIBUTING.md) as well as the rules below: their ID
-block, the `Contributor:` trailer, the parity check, pushes to a
-`contrib/<handle>/...` branch only, and no merges into `best`. If the
-skills listed in CONTRIBUTING.md are installed, use them for the jobs it
-names; where a skill and this file disagree, this file wins.
+If someone gives you this repository and says "do the next step," or the
+person isn't Nick (their GitHub handle isn't `nicklasorte`), follow
+[CONTRIBUTING.md](CONTRIBUTING.md), section "For Claude." Contributors
+work in Python under `py/`; they don't need MATLAB.
 
 ## Rules
 
-- Edit only `itm_variant/`, `experiments/`, and `results/`. Never edit
-  `eval/`, `data/`, `FRAMEWORK.md`, `program.md`, or this file.
+- Edit only `itm_variant/`, `experiments/`, `results/`, and `py/`. In
+  `py/itmexp/` and `py/tests/`, add files but don't change existing ones.
+  Never edit `eval/`, `data/`, `FRAMEWORK.md`, `program.md`, or this file.
 - Never look at lockbox data or ask for lockbox scores.
 - The terrain source and profile spacing are fixed. Don't change inputs to
   improve a score.

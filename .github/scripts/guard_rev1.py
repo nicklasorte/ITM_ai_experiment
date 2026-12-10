@@ -6,7 +6,9 @@ Runs in GitHub Actions on every push and pull request, and locally with
 
 Checks (each failure is reported; any failure exits 1):
   1. Agent scope: a commit with an `Agent-Role:` trailer may change only
-     itm_variant/, experiments/, and results/ (program.md, CLAUDE.md).
+     itm_variant/, experiments/, results/, and py/ (program.md, CLAUDE.md);
+     in py/itmexp/ and py/tests/ it may add files but not change or delete
+     existing ones.
   2. Frozen data: data/splits/folds_rev1.csv and the long-term screen list
      match their .sha256 files, and
      every terrain profile CSV matches the SHA-256 in profiles_index_rev1.csv.
@@ -18,8 +20,9 @@ Checks (each failure is reported; any failure exits 1):
      case-insensitively at letter boundaries. Skipped with a
      warning when the variable is empty.
   5. Contributor commits (a `Contributor: <github-handle>` trailer) follow
-     the agent scope rule, may only append to results/results.tsv, and may
-     only add experiment IDs inside the handle's block in CONTRIBUTORS.tsv.
+     the agent scope rule, may only append to results/results.tsv and
+     results/python_screens_rev1.tsv, and may only add experiment IDs inside
+     the handle's block in CONTRIBUTORS.tsv.
   6. File naming (warning only): new .m files outside private/ folders in
      itm_variant/, eval/, or data/ should carry a _revN or _exp suffix.
 """
@@ -33,7 +36,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-AGENT_ALLOWED = ("itm_variant/", "experiments/", "results/")
+AGENT_ALLOWED = ("itm_variant/", "experiments/", "results/", "py/")
+# Inside py/, the harness and its parity tests are add-only for agents and
+# contributors: new files are fine, changes to existing ones are not.
+PY_ADD_ONLY = ("py/itmexp/", "py/tests/")
+CONTRIB_TABLES = ("results/results.tsv", "results/python_screens_rev1.tsv")
 ZERO_SHA = "0" * 40
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -66,6 +73,9 @@ def check_agent_scope(rng):
             continue
         files = [f for f in git("show", "--name-only", "--format=", sha).splitlines() if f]
         bad = [f for f in files if not f.startswith(AGENT_ALLOWED)]
+        changed = git("show", "--name-status", "--format=", sha).splitlines()
+        bad += [ln.split("\t")[-1] for ln in changed
+                if ln and ln[0] in "MDR" and ln.split("\t")[1].startswith(PY_ADD_ONLY)]
         if bad:
             failures.append(
                 f"agent commit {sha[:8]} (Agent-Role: {trailers}) changes protected paths: "
@@ -109,7 +119,13 @@ def check_frozen_data():
 
 
 def check_results_table():
-    lines = (ROOT / "results/results.tsv").read_text().splitlines()
+    for table in CONTRIB_TABLES:
+        if (ROOT / table).exists():
+            check_one_table(table)
+
+
+def check_one_table(table):
+    lines = (ROOT / table).read_text().splitlines()
     width = len(lines[0].split("\t"))
     ids = []
     for i, line in enumerate(lines[1:], start=2):
@@ -117,11 +133,11 @@ def check_results_table():
             continue
         fields = line.split("\t")
         if len(fields) != width:
-            failures.append(f"results/results.tsv line {i}: {len(fields)} fields, header has {width}")
+            failures.append(f"{table} line {i}: {len(fields)} fields, header has {width}")
         ids.append(fields[0])
     dupes = sorted({x for x in ids if ids.count(x) > 1})
     if dupes:
-        failures.append("results/results.tsv duplicate IDs: " + ", ".join(dupes))
+        failures.append(f"{table} duplicate IDs: " + ", ".join(dupes))
 
 
 def load_blocks():
@@ -135,9 +151,9 @@ def load_blocks():
     return blocks
 
 
-def tsv_lines(sha):
+def tsv_lines(sha, table):
     try:
-        text = git("show", f"{sha}:results/results.tsv")
+        text = git("show", f"{sha}:{table}")
     except RuntimeError:
         return []
     return [l for l in text.splitlines() if l.strip()]
@@ -152,18 +168,21 @@ def check_contributors(rng):
         if handle not in blocks:
             failures.append(f"contributor commit {sha[:8]}: '{handle}' is not listed in CONTRIBUTORS.tsv")
             continue
-        old, new = tsv_lines(f"{sha}^"), tsv_lines(sha)
-        if new[: len(old)] != old:
-            failures.append(f"contributor commit {sha[:8]} edits or removes existing rows of results/results.tsv")
-            continue
         first, last = blocks[handle]
-        for line in new[len(old):]:
-            rid = line.split("\t")[0]
-            m = re.match(r"(\d+)", rid)
-            if not m or not first <= int(m.group(1)) <= last:
-                failures.append(
-                    f"contributor commit {sha[:8]}: ID {rid} is outside {handle}'s block {first}-{last}"
-                )
+        for table in CONTRIB_TABLES:
+            old, new = tsv_lines(f"{sha}^", table), tsv_lines(sha, table)
+            if not new and not old:
+                continue
+            if old and new[: len(old)] != old:
+                failures.append(f"contributor commit {sha[:8]} edits or removes existing rows of {table}")
+                continue
+            for line in new[len(old) or 1:]:
+                rid = line.split("\t")[0]
+                m = re.match(r"(\d+)", rid)
+                if not m or not first <= int(m.group(1)) <= last:
+                    failures.append(
+                        f"contributor commit {sha[:8]}: ID {rid} in {table} is outside {handle}'s block {first}-{last}"
+                    )
 
 
 def check_restricted_names():

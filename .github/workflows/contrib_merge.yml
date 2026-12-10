@@ -3,7 +3,7 @@ name: contrib-merge
 # Lands contributor work on main with no pull request. A contributor's agent
 # pushes a branch named contrib/<github-handle>/<id>-<short-name>. This job
 # merges it into the newest main, runs the guard on the merged result, and
-# pushes main only if the guard passes. Jobs run one at a time, so two
+# pushes main only if the guard and the Python parity tests pass. Jobs run one at a time, so two
 # contributors can't race each other onto main. See CONTRIBUTING.md.
 
 on:
@@ -61,6 +61,11 @@ jobs:
           RESTRICTED_TERMS: ${{ secrets.RESTRICTED_TERMS }}
           BASE: ${{ steps.merge.outputs.base }}
         run: python3 .github/scripts/guard_rev1.py --range "$BASE..HEAD"
+
+      - name: Run the Python parity tests on the merged result
+        run: |
+          pip install -r py/requirements.txt
+          python -m pytest -q py/tests
 
       - name: Require contributor trailers
         env:
