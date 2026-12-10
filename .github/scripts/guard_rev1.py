@@ -17,7 +17,10 @@ Checks (each failure is reported; any failure exits 1):
      repository secret so the terms never appear in the repo), matched
      case-insensitively at letter boundaries. Skipped with a
      warning when the variable is empty.
-  5. File naming (warning only): new .m files outside private/ folders in
+  5. Contributor commits (a `Contributor: <github-handle>` trailer) follow
+     the agent scope rule, may only append to results/results.tsv, and may
+     only add experiment IDs inside the handle's block in CONTRIBUTORS.tsv.
+  6. File naming (warning only): new .m files outside private/ folders in
      itm_variant/, eval/, or data/ should carry a _revN or _exp suffix.
 """
 
@@ -52,9 +55,13 @@ def commits_in_range(rng):
     return [c for c in git("rev-list", "--no-merges", f"{base}..{head}").split() if c]
 
 
+def trailer(sha, key):
+    return git("log", "-1", f"--format=%(trailers:key={key},valueonly)", sha).strip()
+
+
 def check_agent_scope(rng):
     for sha in commits_in_range(rng):
-        trailers = git("log", "-1", "--format=%(trailers:key=Agent-Role,valueonly)", sha).strip()
+        trailers = trailer(sha, "Agent-Role") or trailer(sha, "Contributor")
         if not trailers:
             continue
         files = [f for f in git("show", "--name-only", "--format=", sha).splitlines() if f]
@@ -117,6 +124,48 @@ def check_results_table():
         failures.append("results/results.tsv duplicate IDs: " + ", ".join(dupes))
 
 
+def load_blocks():
+    path = ROOT / "CONTRIBUTORS.tsv"
+    blocks = {}
+    if not path.exists():
+        return blocks
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            blocks[row["github"].strip().lower()] = (int(row["id_first"]), int(row["id_last"]))
+    return blocks
+
+
+def tsv_lines(sha):
+    try:
+        text = git("show", f"{sha}:results/results.tsv")
+    except RuntimeError:
+        return []
+    return [l for l in text.splitlines() if l.strip()]
+
+
+def check_contributors(rng):
+    blocks = load_blocks()
+    for sha in commits_in_range(rng):
+        handle = trailer(sha, "Contributor").lower()
+        if not handle:
+            continue
+        if handle not in blocks:
+            failures.append(f"contributor commit {sha[:8]}: '{handle}' is not listed in CONTRIBUTORS.tsv")
+            continue
+        old, new = tsv_lines(f"{sha}^"), tsv_lines(sha)
+        if new[: len(old)] != old:
+            failures.append(f"contributor commit {sha[:8]} edits or removes existing rows of results/results.tsv")
+            continue
+        first, last = blocks[handle]
+        for line in new[len(old):]:
+            rid = line.split("\t")[0]
+            m = re.match(r"(\d+)", rid)
+            if not m or not first <= int(m.group(1)) <= last:
+                failures.append(
+                    f"contributor commit {sha[:8]}: ID {rid} is outside {handle}'s block {first}-{last}"
+                )
+
+
 def check_restricted_names():
     terms = [t.strip().lower() for t in os.environ.get("RESTRICTED_TERMS", "").split(",") if t.strip()]
     if not terms:
@@ -166,6 +215,7 @@ def main():
 
     if args.range:
         check_agent_scope(args.range)
+        check_contributors(args.range)
         check_new_file_names(args.range)
     n_profiles = check_frozen_data()
     check_results_table()

@@ -1,0 +1,81 @@
+name: contrib-merge
+
+# Lands contributor work on main with no pull request. A contributor's agent
+# pushes a branch named contrib/<github-handle>/<id>-<short-name>. This job
+# merges it into the newest main, runs the guard on the merged result, and
+# pushes main only if the guard passes. Jobs run one at a time, so two
+# contributors can't race each other onto main. See CONTRIBUTING.md.
+
+on:
+  push:
+    branches: ["contrib/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contrib-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Untrusted values reach the shell only through environment variables.
+      BRANCH: ${{ github.ref_name }}
+      ACTOR: ${{ github.actor }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the branch name matches the pusher
+        run: |
+          handle="$(printf '%s' "$BRANCH" | cut -d/ -f2 | tr 'A-Z' 'a-z')"
+          actor="$(printf '%s' "$ACTOR" | tr 'A-Z' 'a-z')"
+          if [ "$handle" != "$actor" ]; then
+            echo "::error::branch is for '$handle' but was pushed by '$actor'"
+            exit 1
+          fi
+
+      - name: Merge into main
+        id: merge
+        run: |
+          git config user.name "contrib-merge"
+          git config user.email "contrib-merge@users.noreply.github.com"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git fetch origin "refs/heads/$BRANCH"
+          if ! git merge --no-ff --no-edit FETCH_HEAD; then
+            echo "::error::branch doesn't merge cleanly into main; rebase on origin/main and push again"
+            exit 1
+          fi
+
+      - name: Run guard on the merged result
+        env:
+          RESTRICTED_TERMS: ${{ secrets.RESTRICTED_TERMS }}
+          BASE: ${{ steps.merge.outputs.base }}
+        run: python3 .github/scripts/guard_rev1.py --range "$BASE..HEAD"
+
+      - name: Require contributor trailers
+        env:
+          BASE: ${{ steps.merge.outputs.base }}
+        run: |
+          want="$(printf '%s' "$ACTOR" | tr 'A-Z' 'a-z')"
+          for c in $(git rev-list --no-merges "$BASE..HEAD"); do
+            t="$(git log -1 --format='%(trailers:key=Contributor,valueonly)' "$c" | tr -d '[:space:]' | tr 'A-Z' 'a-z')"
+            if [ "$t" != "$want" ]; then
+              echo "::error::commit ${c:0:8} needs the trailer 'Contributor: $ACTOR'"
+              exit 1
+            fi
+          done
+
+      - name: Push main and delete the branch
+        run: |
+          git push origin HEAD:main
+          git push origin --delete "$BRANCH"

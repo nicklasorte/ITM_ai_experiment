@@ -14,18 +14,20 @@ the held-out score and pass the physics checks are kept.
 
 ## Where to run
 
-- MATLAB R2025b with Mapping Toolbox, on Nick's Mac, through the MATLAB MCP
-  server. Repos live in `~/github/`.
-- Sibling repos the harness needs: `~/github/matlab_itm` at the pinned
-  commit (see `eval/itm_exp_paths_rev1.m`), and, only for rebuilding data,
-  `~/github/matlab_itu_p452` and `~/github/itu_p2001`.
+- MATLAB R2025b with Mapping Toolbox, through the MATLAB MCP server. On
+  Nick's Mac, repos live in `~/github/`. Contributors run on their own
+  computers; see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Sibling repos the harness needs: `matlab_itm` next to this repo at the
+  pinned commit (see `eval/itm_exp_paths_rev1.m`; set `ITM_EXP_MATLAB_ITM`
+  if it's elsewhere), and, only for rebuilding data, `matlab_itu_p452` and
+  `itu_p2001`.
 - Long jobs (data builds, full evaluations) run as a MATLAB `batch` job, so
   the MCP session stays free. Don't use `system()` or `!` from the MCP
   session: shell calls there have hung. Use MATLAB's own `gitrepo`, `pull`,
   and `commit` for git.
 
   ```matlab
-  root = fullfile(getenv('HOME'), 'github', 'ITM_ai_experiment');
+  root = pwd;  % this repo's root
   j = batch(@run_eval_rev1, 1, {"Tag", "001-short-name"}, 'CurrentFolder', root, ...
       'AdditionalPaths', {fullfile(root, 'eval')}, 'CaptureDiary', true, 'AutoAddClientPath', false, 'AutoAttachFiles', false);
   % later: j.State, j.Tasks(1).Diary, fetchOutputs(j)
@@ -42,6 +44,16 @@ run_eval_rev1(Tag="000-baseline", Parity=true);
 % Terrain comes from data/profiles/*.csv (one file per profile); no tiles
 % or cache are needed after a fresh clone.
 ```
+
+## Who you're working for
+
+If the person directing you isn't Nick (their GitHub handle isn't
+`nicklasorte`), they're a contributor. Follow
+[CONTRIBUTING.md](CONTRIBUTING.md) as well as the rules below: their ID
+block, the `Contributor:` trailer, the parity check, pushes to a
+`contrib/<handle>/...` branch only, and no merges into `best`. If the
+skills listed in CONTRIBUTING.md are installed, use them for the jobs it
+names; where a skill and this file disagree, this file wins.
 
 ## Rules
 
