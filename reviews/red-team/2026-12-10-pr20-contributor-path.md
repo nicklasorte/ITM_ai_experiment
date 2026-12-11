@@ -175,3 +175,71 @@ one) was recorded as harmless, not as a finding.
    moves last digits past 1e-9.
 3. The claim queue jams as contributors grow (RT-06), and the Python
    variant gains switches with no MATLAB reference, so the two drift apart.
+
+---
+
+## Re-review 1 (target 2ee50b9)
+
+- **Reviewer:** independent agent, fresh context
+- **Verdict at the time:** ship with fixes
+
+RT-01, RT-03, RT-04, RT-07, RT-08, RT-10, RT-11, RT-12, RT-13: Fixed.
+RT-02 and RT-05: Fixed for the guard; the test step was still exposed.
+RT-06: Fixed by design (fast-forward only). RT-09: partly open.
+
+New findings, all fixed in 4a36f93 (re-checked in re-review 2):
+
+| ID | Finding | Severity |
+| --- | --- | --- |
+| RT-14 | Contributor model code ran in the pytest process that decided pass or fail; a pytest patch made a 1 dB-off model pass | critical |
+| RT-15 | An added package `py/itmexp/score_rev1/` shadowed the frozen scorer | critical |
+| RT-16 | Contributor test files never ran before landing, then became trusted | major |
+| RT-17 | `py/tests/pytest.toml` passed the startup-file blocklist | minor |
+| RT-18 | Loose experiments rules (file named like a run, non-ASCII digits, `.py` in batches, truncating NEXT_STEPS or LOG) | minor |
+| RT-19 | Bootstrap lower percentiles untested by the default suite | minor |
+| RT-20 | README said Python 3.11; pinned numpy needs 3.12 | minor |
+
+## Re-review 2 (target 4a36f93)
+
+- **Reviewer:** independent agent, fresh context
+- **Verdict at the time:** ship with fixes
+
+RT-14 to RT-20: Fixed (each original attack re-run in a simulated
+pipeline). Spot checks of RT-01, RT-03, RT-04, RT-05, RT-07, RT-12: still
+fixed. RT-02 in normal mode: agent merge commits with trailers are checked;
+merges with no trailer aren't, by the guard's design.
+
+New findings, fixed in f0fabb0 and bef67cc:
+
+| ID | Finding | Severity | Fix |
+| --- | --- | --- | --- |
+| RT-21 | A push-triggered workflow runs the pushed branch's YAML; with "GitHub Actions may update main", any branch's own workflow could write to main | major | contrib-merge is read-only; new contrib-land (workflow_run, main's YAML only) pushes with a deploy key in a `land` environment limited to main; no Actions bypass on main |
+| RT-22 | Contributors could add plans to `experiments/batches/`, which Nick's workers run as written | major | proposals/ only |
+| RT-23 | A model couldn't import a helper added to `py/itmexp/` (failed closed) | minor | docs: helpers go in `py/variant/` |
+| RT-24 | No test of verify's long-term row check | minor | test case added |
+| RT-25 | Settings other than stock and 707 have no parity check | minor | documented |
+
+## Landing workflow security check (target f0fabb0)
+
+- **Reviewer:** independent agent, fresh context. It couldn't reach GitHub's
+  documentation, so its statements about GitHub behavior need a live check.
+- **Result:** no way found for a write user to land content without
+  passing main's guard and verify, or to read the deploy key.
+
+| ID | Finding | Severity | Status |
+| --- | --- | --- | --- |
+| RT-26 | Any write user can read the repository secret `RESTRICTED_TERMS` through a branch workflow (pre-existing via `guard.yml`) | major | Fixed in bef67cc: contrib-merge reads no secrets; terms move to the `land` environment (Nick deletes the repository secret) |
+| RT-27 | Another write user could re-run someone's old successful run and land it | minor | Fixed in bef67cc: `triggering_actor` must equal `actor` |
+| RT-28 | SSH host key trusted on first use in the land job | minor | Open: pin GitHub's published host keys (couldn't fetch them from this session) |
+| RT-29 | Actions pinned to tags, not commit SHAs, in the job that holds the deploy key | minor | Open: pin to SHAs (couldn't fetch them from this session) |
+| RT-30 | Control characters allowed in contributor file names | minor | Fixed in bef67cc |
+
+## Current verdict (bef67cc)
+
+**Ship.** No critical or major finding is open. Open: RT-28, RT-29
+(hardening of the land job), and the documented limit that a model written
+to detect the check can fake its predictions. Not confirmed live: the
+`land` environment refusing branch runs, the ruleset blocking the Actions
+token, and `actor` versus `triggering_actor` on re-runs. Nothing lands
+until Nick creates the deploy key, the `land` environment, and the main
+ruleset.
