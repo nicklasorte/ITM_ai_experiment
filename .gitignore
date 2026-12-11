@@ -3,3 +3,8 @@ data/cache/
 .DS_Store
 experiments/scratch*/
 private_ref/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

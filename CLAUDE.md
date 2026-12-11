@@ -14,18 +14,20 @@ the held-out score and pass the physics checks are kept.
 
 ## Where to run
 
-- MATLAB R2025b with Mapping Toolbox, on Nick's Mac, through the MATLAB MCP
-  server. Repos live in `~/github/`.
-- Sibling repos the harness needs: `~/github/matlab_itm` at the pinned
-  commit (see `eval/itm_exp_paths_rev1.m`), and, only for rebuilding data,
-  `~/github/matlab_itu_p452` and `~/github/itu_p2001`.
+- MATLAB R2025b with Mapping Toolbox, through the MATLAB MCP server. On
+  Nick's Mac, repos live in `~/github/`. Contributors use the Python
+  evaluator in `py/` instead, anywhere; see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Sibling repos the harness needs: `matlab_itm` next to this repo at the
+  pinned commit (see `eval/itm_exp_paths_rev1.m`; set `ITM_EXP_MATLAB_ITM`
+  if it's elsewhere), and, only for rebuilding data, `matlab_itu_p452` and
+  `itu_p2001`.
 - Long jobs (data builds, full evaluations) run as a MATLAB `batch` job, so
   the MCP session stays free. Don't use `system()` or `!` from the MCP
   session: shell calls there have hung. Use MATLAB's own `gitrepo`, `pull`,
   and `commit` for git.
 
   ```matlab
-  root = fullfile(getenv('HOME'), 'github', 'ITM_ai_experiment');
+  root = pwd;  % this repo's root
   j = batch(@run_eval_rev1, 1, {"Tag", "001-short-name"}, 'CurrentFolder', root, ...
       'AdditionalPaths', {fullfile(root, 'eval')}, 'CaptureDiary', true, 'AutoAddClientPath', false, 'AutoAttachFiles', false);
   % later: j.State, j.Tasks(1).Diary, fetchOutputs(j)
@@ -43,10 +45,18 @@ run_eval_rev1(Tag="000-baseline", Parity=true);
 % or cache are needed after a fresh clone.
 ```
 
+## Who you're working for
+
+If someone gives you this repository and says "do the next step," or the
+person isn't Nick (their GitHub handle isn't `nicklasorte`), follow
+[CONTRIBUTING.md](CONTRIBUTING.md), section "For Claude." Contributors
+work in Python under `py/`; they don't need MATLAB.
+
 ## Rules
 
-- Edit only `itm_variant/`, `experiments/`, and `results/`. Never edit
-  `eval/`, `data/`, `FRAMEWORK.md`, `program.md`, or this file.
+- Edit only `itm_variant/`, `experiments/`, `results/`, and `py/`. In
+  `py/itmexp/` and `py/tests/`, add files but don't change existing ones.
+  Never edit `eval/`, `data/`, `FRAMEWORK.md`, `program.md`, or this file.
 - Never look at lockbox data or ask for lockbox scores.
 - The terrain source and profile spacing are fixed. Don't change inputs to
   improve a score.

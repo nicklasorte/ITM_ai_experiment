@@ -1,0 +1,111 @@
+name: contrib-land
+
+# Lands a contributor branch on main after contrib-merge checked it.
+#
+# Runs only from main's copy of this file: workflow_run workflows always use
+# the default branch's YAML, never the pushed branch's. It re-runs main's
+# guard on the branch and main's verify on the predictions contrib-merge
+# produced, then fast-forwards main with a deploy key kept in the "land"
+# environment, which only main may use. No branch code runs here.
+#
+# Needs (see CONTRIBUTING.md, "For Nick"): an environment named "land"
+# limited to the main branch, holding the secrets LAND_DEPLOY_KEY (the
+# private half of a deploy key with write access) and RESTRICTED_TERMS; and
+# a ruleset on main that lets only Nick and deploy keys update it. Until
+# then this fails closed. Only the pusher can trigger a landing: a re-run by
+# someone else doesn't land.
+
+on:
+  workflow_run:
+    workflows: ["contrib-merge"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  land:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'contrib/') &&
+      github.event.workflow_run.triggering_actor.login == github.event.workflow_run.actor.login
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: land
+    env:
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      TIP: ${{ github.event.workflow_run.head_sha }}
+      ACTOR: ${{ github.event.workflow_run.actor.login }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Check the branch name matches the pusher
+        run: |
+          handle="$(printf '%s' "$BRANCH" | cut -d/ -f2 | tr 'A-Z' 'a-z')"
+          actor="$(printf '%s' "$ACTOR" | tr 'A-Z' 'a-z')"
+          if [ "$handle" != "$actor" ]; then
+            echo "::error::branch is for '$handle' but was pushed by '$actor'"
+            exit 1
+          fi
+
+      - name: Check out main (this workflow's trusted code)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: trusted
+          persist-credentials: false
+
+      - name: Fetch the checked commit (data only; nothing from it runs)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Guard again (main's script, contributor mode, against main now)
+        env:
+          RESTRICTED_TERMS: ${{ secrets.RESTRICTED_TERMS }}
+        run: |
+          if [ -z "$RESTRICTED_TERMS" ]; then echo "::error::RESTRICTED_TERMS isn't set in the land environment"; exit 1; fi
+          base="$(git -C trusted rev-parse HEAD)"
+          echo "BASE=$base" >> "$GITHUB_ENV"
+          python3 -I trusted/.github/scripts/guard_rev1.py --root work \
+            --range "$base..$TIP" --contributor "$ACTOR"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: predictions
+          path: ${{ runner.temp }}/pred
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify again (main's code only)
+        run: |
+          pip install -r trusted/py/requirements.txt
+          cd trusted && python -I py/itmexp/verify_predictions_rev1.py --pred "$RUNNER_TEMP/pred"
+
+      - name: Fast-forward main with the deploy key
+        env:
+          KEY: ${{ secrets.LAND_DEPLOY_KEY }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::LAND_DEPLOY_KEY isn't set; see CONTRIBUTING.md"; exit 1; fi
+          install -m 600 /dev/null "$RUNNER_TEMP/key" && printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          # Push from the fetched checkout: plain git data, no hooks, nothing runs.
+          cd work
+          git remote set-url origin "git@github.com:$REPO.git"
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$BASE" ] || ! git merge-base --is-ancestor "$BASE" "$TIP"; then
+            echo "::error::main moved; rebase on origin/main and push the branch again"
+            exit 1
+          fi
+          git push origin "$TIP:refs/heads/main"
+          git push origin --force-with-lease="refs/heads/$BRANCH:$TIP" --delete "$BRANCH" || true
+          rm -f "$RUNNER_TEMP/key"

@@ -1,0 +1,144 @@
+name: contrib-merge
+
+# Lands contributor work on main with no pull request. A contributor's agent
+# rebases on main and pushes a branch named contrib/<github-handle>/<name>.
+#
+#   guard    main's guard script, contributor mode. Runs no branch code.
+#   predict  the branch's model writes predictions to a file, using main's
+#            harness. Also runs the branch's new test files. Read-only token.
+#   verify   main's code only (never checks out the branch): compares the
+#            predictions file with the frozen MATLAB results.
+#
+# Everything here is read-only. A push-triggered workflow runs the YAML from
+# the pushed branch, so it must never be able to write. Landing on main is
+# done by contrib-land, which runs only from main's copy of its YAML (the
+# workflow_run trigger) and pushes with a deploy key that only main's
+# workflows can read. See CONTRIBUTING.md.
+
+on:
+  push:
+    branches: ["contrib/**"]
+
+permissions:
+  contents: read
+
+env:
+  # Untrusted values reach the shell only through environment variables.
+  BRANCH: ${{ github.ref_name }}
+  ACTOR: ${{ github.actor }}
+  TIP: ${{ github.sha }}
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.base.outputs.base }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: trusted
+          persist-credentials: false
+
+      - name: Check out the branch (fetch-depth 0 includes main)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: base
+        run: echo "base=$(git -C trusted rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check the branch name matches the pusher
+        run: |
+          handle="$(printf '%s' "$BRANCH" | cut -d/ -f2 | tr 'A-Z' 'a-z')"
+          actor="$(printf '%s' "$ACTOR" | tr 'A-Z' 'a-z')"
+          if [ "$handle" != "$actor" ]; then
+            echo "::error::branch is for '$handle' but was pushed by '$actor'"
+            exit 1
+          fi
+
+      # No secrets here: this file runs from the pushed branch, so anything
+      # it could read, a branch could print. The restricted-name scan runs
+      # in contrib-land, which reads the terms from the "land" environment.
+      - name: Guard (main's script, contributor mode)
+        env:
+          BASE: ${{ steps.base.outputs.base }}
+        run: |
+          python3 -I trusted/.github/scripts/guard_rev1.py --root work \
+            --range "$BASE..$TIP" --contributor "$ACTOR"
+
+  predict:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: ${{ needs.guard.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.guard.outputs.base }}
+          path: trusted
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r trusted/py/requirements.txt
+
+      - name: Run the branch's new test files
+        run: |
+          cd work
+          new="$(git diff --name-only --diff-filter=A "$BASE" "$TIP" -- 'py/tests/test_*.py')"
+          if [ -z "$new" ]; then echo "no new test files"; exit 0; fi
+          echo "$new"
+          python -I -m pytest -c /dev/null --noconftest -p no:cacheprovider --rootdir . -q $new
+
+      - name: Write predictions with main's harness and the branch's model
+        run: |
+          rm -rf work/py/itmexp work/py/tests
+          cp -R trusted/py/itmexp trusted/py/tests work/py/
+          python -I work/py/itmexp/predict_rev1.py --out "$RUNNER_TEMP/pred"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: predictions
+          path: ${{ runner.temp }}/pred
+          retention-days: 7
+
+  verify:
+    needs: [guard, predict]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main only (never the branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.guard.outputs.base }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r py/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: predictions
+          path: ${{ runner.temp }}/pred
+
+      - name: Compare with the frozen MATLAB results
+        run: python -I py/itmexp/verify_predictions_rev1.py --pred "$RUNNER_TEMP/pred"

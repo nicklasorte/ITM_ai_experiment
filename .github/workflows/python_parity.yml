@@ -1,0 +1,25 @@
+name: python-parity
+
+# The Python evaluator must keep reproducing the stored MATLAB results:
+# the scorer to 1e-9 dB on every metric, stock ITM to 1e-9 dB on every row,
+# 707 to 1e-4 dB per row, and the paired bootstrap's point gains.
+# See py/README.md.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r py/requirements.txt
+      - run: python -m pytest -q -c /dev/null --noconftest -p no:cacheprovider py/tests
