@@ -68,11 +68,26 @@ class Profiles:
         return self.cache[path_id]
 
 
+# 707's switches (experiments/2800-707-parity/metrics.json), fixed here in
+# the harness so an edit to py/variant/ can't change what "707" means.
+TRUSTED_707 = {
+    "diffraction": "delta_cascaded_isolated",
+    "diffraction_region": "transhorizon",
+    "diffraction_bound": "itm_troposcatter_line",
+    "terminal_clutter": "p2108_height_gain",
+    "terminal_clutter_type": "trees_forest",
+    "terminal_clutter_frange": "hold3",
+    "terminal_clutter_db": 0.0,
+    "terminal_clutter_base": "clutter_height",
+    "terminal_clutter_open": "none",
+}
+
+
 def load_cfg(name):
     if name == "default":
         return dict(V.DEFAULT_CFG)
     if name == "707":
-        return dict(V.CFG_707)
+        return dict(V.DEFAULT_CFG, **TRUSTED_707)
     user = json.loads(Path(name).read_text())
     return dict(V.DEFAULT_CFG, **user)
 

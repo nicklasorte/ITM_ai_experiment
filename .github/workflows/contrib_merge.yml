@@ -3,14 +3,18 @@ name: contrib-merge
 # Lands contributor work on main with no pull request. A contributor's agent
 # rebases on main and pushes a branch named contrib/<github-handle>/<name>.
 #
-#   check  (read-only token): checks the branch with the guard script and
-#          the parity tests taken from main, never from the branch.
-#   merge  (write token, runs no branch code): fast-forwards main to the
-#          branch, then deletes the branch if nobody pushed to it since.
+#   guard    main's guard script, contributor mode. Runs no branch code.
+#   predict  the branch's model writes predictions to a file, using main's
+#            harness. Also runs the branch's new test files. Read-only token.
+#   verify   main's code only (never checks out the branch): compares the
+#            predictions file with the frozen MATLAB results.
+#   merge    write token, runs no branch code: fast-forwards main to the
+#            checked commit, then deletes the branch if nobody pushed since.
 #
-# main only moves by fast-forward, so there is no concurrency group: if two
+# The verdict never comes from a process that ran contributor code. main
+# only moves by fast-forward, so there is no concurrency group: if two
 # branches race, the second push to main is rejected and that contributor
-# rebases and pushes again. No run is ever dropped. See CONTRIBUTING.md.
+# rebases and pushes again. See CONTRIBUTING.md.
 
 on:
   push:
@@ -19,17 +23,20 @@ on:
 permissions:
   contents: read
 
+env:
+  # Untrusted values reach the shell only through environment variables.
+  BRANCH: ${{ github.ref_name }}
+  ACTOR: ${{ github.actor }}
+  TIP: ${{ github.sha }}
+
 jobs:
-  check:
+  guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      # Untrusted values reach the shell only through environment variables.
-      BRANCH: ${{ github.ref_name }}
-      ACTOR: ${{ github.actor }}
-      TIP: ${{ github.sha }}
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.base.outputs.base }}
     steps:
-      - name: Check out main (trusted checks)
+      - name: Check out main
         uses: actions/checkout@v4
         with:
           ref: main
@@ -44,9 +51,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - id: base
+        run: echo "base=$(git -C trusted rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Check the branch name matches the pusher
         run: |
@@ -60,45 +66,88 @@ jobs:
       - name: Guard (main's script, contributor mode)
         env:
           RESTRICTED_TERMS: ${{ secrets.RESTRICTED_TERMS }}
+          BASE: ${{ steps.base.outputs.base }}
         run: |
-          base="$(git -C trusted rev-parse HEAD)"
           python3 -I trusted/.github/scripts/guard_rev1.py --root work \
-            --range "$base..$TIP" --contributor "$ACTOR"
+            --range "$BASE..$TIP" --contributor "$ACTOR"
 
-      - name: Parity tests (main's tests and requirements, on the branch's model)
+  predict:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: ${{ needs.guard.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.guard.outputs.base }}
+          path: trusted
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r trusted/py/requirements.txt
+
+      - name: Run the branch's new test files
         run: |
-          pip install -r trusted/py/requirements.txt
-          # Put main's harness and tests over the branch's copies, then run
-          # only main's test files, with no conftest or ini file.
-          cp -R trusted/py/itmexp/. work/py/itmexp/
-          cp -R trusted/py/tests/. work/py/tests/
-          cd trusted
-          expected="$(python -I -m pytest -c /dev/null --noconftest --collect-only -q py/tests | grep -oE '^[0-9]+ tests? collected' | grep -oE '^[0-9]+')"
-          files="$(cd py/tests && ls test_*.py | sed 's|^|py/tests/|' | tr '\n' ' ')"
-          cd ../work
-          python -I -m pytest -c /dev/null --noconftest -p no:cacheprovider --rootdir . \
-            --junitxml="$RUNNER_TEMP/junit.xml" -q $files || exit 1
-          # A test run that exits early can still exit 0; require the report.
-          python3 -I - "$RUNNER_TEMP/junit.xml" "$expected" <<'EOF'
-          import sys, xml.etree.ElementTree as ET
-          path, expected = sys.argv[1], int(sys.argv[2])
-          s = ET.parse(path).getroot()
-          s = s if s.tag == "testsuite" else s.find("testsuite")
-          tests, fail, err, skip = (int(s.get(k, 0)) for k in ("tests", "failures", "errors", "skipped"))
-          print(f"tests {tests} (expected {expected}), failures {fail}, errors {err}, skipped {skip}")
-          if tests != expected or fail or err or skip > 1:
-              sys.exit("::error::parity tests incomplete or failing")
-          EOF
+          cd work
+          new="$(git diff --name-only --diff-filter=A "$BASE" "$TIP" -- 'py/tests/test_*.py')"
+          if [ -z "$new" ]; then echo "no new test files"; exit 0; fi
+          echo "$new"
+          python -I -m pytest -c /dev/null --noconftest -p no:cacheprovider --rootdir . -q $new
+
+      - name: Write predictions with main's harness and the branch's model
+        run: |
+          rm -rf work/py/itmexp work/py/tests
+          cp -R trusted/py/itmexp trusted/py/tests work/py/
+          python -I work/py/itmexp/predict_rev1.py --out "$RUNNER_TEMP/pred"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: predictions
+          path: ${{ runner.temp }}/pred
+          retention-days: 7
+
+  verify:
+    needs: [guard, predict]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main only (never the branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.guard.outputs.base }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r py/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: predictions
+          path: ${{ runner.temp }}/pred
+
+      - name: Compare with the frozen MATLAB results
+        run: python -I py/itmexp/verify_predictions_rev1.py --pred "$RUNNER_TEMP/pred"
 
   merge:
-    needs: check
+    needs: [guard, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
-    env:
-      BRANCH: ${{ github.ref_name }}
-      TIP: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,9 +155,11 @@ jobs:
           fetch-depth: 0
 
       - name: Fast-forward main to the checked commit
+        env:
+          BASE: ${{ needs.guard.outputs.base }}
         run: |
           git fetch origin "$TIP"
-          if ! git merge-base --is-ancestor HEAD "$TIP"; then
+          if [ "$(git rev-parse HEAD)" != "$BASE" ] || ! git merge-base --is-ancestor HEAD "$TIP"; then
             echo "::error::main moved while this ran; rebase on origin/main and push the branch again"
             exit 1
           fi

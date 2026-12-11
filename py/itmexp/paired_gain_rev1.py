@@ -11,8 +11,9 @@ rng(seed, 'twister'), with randi(n) taken as ceil(rand * n). The point gain
 is exact. With 2000 draws, every number MATLAB printed (2 decimals) is
 reproduced (py/tests/test_paired_parity_rev1.py, slow test), which indicates
 the same draws but doesn't prove it beyond 2 decimals. A fast test pins a
-20-draw result to 1e-12 so that changes to the resampler or the percentiles
-are caught.
+20-draw result to 1e-12 so that changes to the resampler are caught; a
+second test checks the percentiles against eval/paired_gain_rev1.m and
+MATLAB's prctile definition.
 
 Usage, from the repository root:
     python3 py/itmexp/paired_gain_rev1.py <new tag> <best tag> [--n 500] [--seed 1]
@@ -28,6 +29,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "py"))
 from itmexp import settings_rev1 as S  # noqa: E402
 from itmexp.score_rev1 import score  # noqa: E402
+
+
+# Percentiles, as in eval/paired_gain_rev1.m (a test checks they match)
+KEEP_PCT = [2.5, 97.5]       # 95 % interval; pass = lower end above 0
+BONFERRONI_PCT = [0.5, 0.25]  # report-only lower bounds at 99 % and 99.5 %
 
 
 def load_run(tag, as_):
@@ -102,8 +108,8 @@ def paired_gain(new_tag, best_tag, n=500, seed=1, write=True):
     gb = np.array([gains(r2.draw(rng), rl.draw(rng)) for _ in range(n)])
     G = {"new": new_tag, "best": best_tag, "n": n}
     for k, name in enumerate(["full", "screened"]):
-        lo, hi = prctile(gb[:, k], [2.5, 97.5])
-        lo99, lo995 = prctile(gb[:, k], [0.5, 0.25])
+        lo, hi = prctile(gb[:, k], KEEP_PCT)
+        lo99, lo995 = prctile(gb[:, k], BONFERRONI_PCT)
         G[name] = {"gain": float(g0[k]), "sd": float(np.std(gb[:, k], ddof=1)), "lo": float(lo),
                    "hi": float(hi), "pass": bool(lo > 0), "lo99": float(lo99), "lo995": float(lo995)}
     v = lambda ok: "PASS" if ok else "not distinguishable from zero"

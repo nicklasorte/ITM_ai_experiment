@@ -54,8 +54,15 @@ CONTRIB_ADD_ONLY = ("py/itmexp/", "py/tests/", "experiments/")
 CONTRIB_EDITABLE = ("experiments/NEXT_STEPS.md", "experiments/LOG.md")
 CONTRIB_SCREENS = "results/python_screens_rev1.tsv"
 # File names that change how Python or pytest starts up; never from a contributor
-FORBIDDEN_NAMES = {"conftest.py", "pytest.ini", "pyproject.toml", "setup.cfg", "tox.ini",
-                   "sitecustomize.py", "usercustomize.py", "setup.py", ".pytest.ini"}
+FORBIDDEN_NAMES = {"conftest.py", "pytest.ini", "pytest.toml", ".pytest.ini", ".pytest.toml",
+                   "pyproject.toml", "setup.cfg", "tox.ini", "sitecustomize.py",
+                   "usercustomize.py", "setup.py"}
+# New files in the add-only harness folders: flat (no subfolders, so nothing
+# can shadow an existing module), version-suffixed names, or plain data.
+NEW_FILE_RULES = {
+    "py/itmexp/": re.compile(r"[a-z0-9_]+_rev\d+\.py|[a-z0-9_]+_rev\d+\.(json|csv|sha256|md|txt)", re.ASCII),
+    "py/tests/": re.compile(r"test_[a-z0-9_]+_rev\d+\.py|[a-z0-9_]+_rev\d+\.(json|csv|sha256|md|txt)", re.ASCII),
+}
 REFERENCE_LIST = "py/tests/reference_runs_rev1.sha256"
 ZERO_SHA = "0" * 40
 ROOT = Path(__file__).resolve().parents[2]
@@ -107,7 +114,19 @@ def trailer(sha, key):
     return git("log", "-1", f"--format=%(trailers:key={key},valueonly)", sha).strip()
 
 
+def trailered_merges(rng):
+    base, head = rng.split("..")
+    if not base or base == ZERO_SHA:
+        return []
+    return [c for c in git("rev-list", "--merges", f"{base}..{head}").split()
+            if trailer(c, "Agent-Role") or trailer(c, "Contributor")]
+
+
 def check_agent_scope(rng):
+    for sha in trailered_merges(rng):
+        bad = [path for status, path, mode in raw_changes(f"{sha}^1", sha) if not path.startswith(AGENT_ALLOWED)]
+        if bad:
+            failures.append(f"agent merge commit {sha[:8]} changes protected paths: " + ", ".join(bad[:10]))
     for sha in commits_in_range(rng):
         trailers = trailer(sha, "Agent-Role") or trailer(sha, "Contributor")
         if not trailers:
@@ -220,16 +239,32 @@ def contrib_problems(base, head, handle, blocks):
         elif path in CONTRIB_EDITABLE or path == CONTRIB_SCREENS:
             if status == "D":
                 probs.append(f"{path}: can't be deleted")
+            elif path == "experiments/NEXT_STEPS.md":
+                probs += next_steps_problems(base, head, path)
+            elif path == "experiments/LOG.md":
+                old_t, new_t = file_at(base, path), file_at(head, path)
+                if not new_t.startswith(old_t):
+                    probs.append(f"{path}: append only; existing text can't change")
         elif path.startswith(CONTRIB_ADD_ONLY) and status != "A":
             probs.append(f"{path}: existing files here can't be changed or deleted")
+        elif path.startswith(tuple(NEW_FILE_RULES)):
+            folder = next(f for f in NEW_FILE_RULES if path.startswith(f))
+            rest = path[len(folder):]
+            if "/" in rest or not NEW_FILE_RULES[folder].fullmatch(rest):
+                probs.append(f"{path}: new files here must be flat, named like "
+                             f"{'test_name_rev1.py' if folder == 'py/tests/' else 'name_rev1.py'}, or data (name_rev1.json, .csv)")
         elif path.startswith("experiments/") and status == "A":
-            top = path.split("/")[1]
-            m = re.match(r"(\d+)[-_]", top)
-            if m:
+            parts = path.split("/")
+            top = parts[1]
+            m = re.fullmatch(r"([0-9]+)[-_][A-Za-z0-9._-]+", top, re.ASCII)
+            if m and len(parts) >= 3:
                 if not first <= int(m.group(1)) <= last:
                     probs.append(f"{path}: experiment ID outside {handle}'s block {first}-{last}")
-            elif top not in ("batches", "proposals"):
-                probs.append(f"{path}: new experiments go in a numbered folder from your block")
+            elif top in ("batches", "proposals") and len(parts) == 3 and path.endswith(".md"):
+                pass
+            else:
+                probs.append(f"{path}: new experiments go in a folder named <ID>-<name> from your block; "
+                             "batches/ and proposals/ take .md files")
     old = tsv_lines(base, CONTRIB_SCREENS)
     new = tsv_lines(head, CONTRIB_SCREENS)
     if old and new[: len(old)] != old:
@@ -241,6 +276,22 @@ def contrib_problems(base, head, handle, blocks):
             if not m or not first <= int(m.group(1)) <= last:
                 probs.append(f"{CONTRIB_SCREENS}: ID {rid} outside {handle}'s block {first}-{last}")
     return probs
+
+
+def file_at(sha, path):
+    try:
+        return git("show", f"{sha}:{path}")
+    except RuntimeError:
+        return ""
+
+
+def next_steps_problems(base, head, path):
+    """Contributors change Status lines and add notes; other lines stay."""
+    import difflib
+    old_l, new_l = file_at(base, path).splitlines(), file_at(head, path).splitlines()
+    bad = [l for l in difflib.ndiff(old_l, new_l)
+           if l.startswith("- ") and not l[2:].startswith("**Status:**")]
+    return [f"{path}: only Status lines can change, and notes can be added ({len(bad)} other lines removed or changed)"] if bad else []
 
 
 def check_contributors(rng):

@@ -60,3 +60,17 @@ def test_twenty_draws_pinned():
                 assert G[part][k] == v, (part, k)
             else:
                 assert abs(G[part][k] - v) <= 1e-12, (part, k, G[part][k], v)
+
+
+def test_percentiles_match_matlab():
+    """The interval percentiles must be the ones eval/paired_gain_rev1.m uses,
+    and prctile must follow MATLAB's definition: sorted value i sits at
+    percentile 100 (i - 0.5) / n, linear in between, clamped at the ends."""
+    import numpy as np
+    m = (ROOT / "eval/paired_gain_rev1.m").read_text()
+    calls = re.findall(r"prctile\(gb\(:, k\), \[([0-9.\s]+)\]\)", m)
+    assert [list(map(float, c.split())) for c in calls] == [PG.KEEP_PCT, PG.BONFERRONI_PCT]
+    x = np.arange(1, 2001, dtype=float)[::-1]  # unsorted on purpose
+    # n p / 100 + 0.5 for n = 2000: p = 0.25 -> 5.5, 0.5 -> 10.5, 2.5 -> 50.5, 97.5 -> 1950.5
+    assert list(PG.prctile(x, [0.25, 0.5, 2.5, 97.5])) == [5.5, 10.5, 50.5, 1950.5]
+    assert list(PG.prctile(np.array([3.0, 1.0, 2.0]), [0.0, 50.0, 100.0])) == [1.0, 2.0, 3.0]

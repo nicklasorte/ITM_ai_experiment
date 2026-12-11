@@ -1,14 +1,14 @@
 # Python evaluator
 
 A Python copy of the MATLAB evaluator and model, so contributors can work
-without MATLAB. It runs anywhere Python 3.11 or later runs, including
+without MATLAB. It runs anywhere Python 3.12 or later runs, including
 Claude's cloud sessions. Install with `pip install -r py/requirements.txt`.
 
 ## Layout
 
 | Folder | What it holds | Who edits it |
 | --- | --- | --- |
-| `py/itmexp/` | The harness: settings, scorer, evaluator driver, paired bootstrap. Ports of `eval/`. | Add-only: new files are fine; existing files change only with Nick's approval. |
+| `py/itmexp/` | The harness: settings, scorer, evaluator driver, paired bootstrap (ports of `eval/`), and the merge workflow's `predict_rev1.py` and `verify_predictions_rev1.py`. | Add-only: new files are fine; existing files change only with Nick's approval. |
 | `py/variant/` | The model: stock ITM core, multi-edge diffraction, P.2108 clutter, and the switches that assemble them. Port of `itm_variant/`. | Contributors. |
 | `py/tests/` | Parity tests against the stored MATLAB results, and `reference_runs_rev1.sha256`, which freezes those results. | Add-only. |
 
@@ -26,7 +26,7 @@ python3 py/itmexp/run_eval_rev1.py --tag 3000-parity --parity
 # Paired bootstrap of one run against another (about 1 minute)
 python3 py/itmexp/paired_gain_rev1.py 3002-my-idea 707r-rescore-screen36
 # All parity tests (about 30 seconds)
-python -m pytest -q --noconftest py/tests
+python -m pytest -q -c /dev/null --noconftest py/tests
 ```
 
 A full evaluation takes about 12 seconds for 707 and 4 seconds for stock

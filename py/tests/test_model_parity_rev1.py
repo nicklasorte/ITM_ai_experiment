@@ -65,3 +65,12 @@ def test_predictions_and_composite(data, name, cfg, run, col, row_tol, score_tol
     mine = score(P, L, "var")
     assert abs(mine["composite"] - ref["composite"]) <= score_tol
     assert abs(mine["screened"]["composite"] - ref["screened"]["composite"]) <= score_tol
+
+
+def test_trusted_707_matches_stored_cfg():
+    """The harness's fixed 707 switches equal the cfg stored with the MATLAB run."""
+    import json
+    from itmexp.run_eval_rev1 import TRUSTED_707
+    stored = json.loads((ROOT / "experiments/2800-707-parity/metrics.json").read_text())["cfg"]
+    for k, v in TRUSTED_707.items():
+        assert stored[k] == v, k

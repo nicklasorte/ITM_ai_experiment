@@ -51,9 +51,15 @@ them to ask Nick to add them; nothing they push will land without it.
   `results/python_screens_rev1.tsv`. In `py/itmexp/`, `py/tests/`, and
   `experiments/` you can add files but not change existing ones: they hold
   the parity checks and the stored MATLAB results they compare against.
-  Don't add `conftest.py`, `pyproject.toml`, `setup.cfg`, or other files
-  that change how Python or pytest starts. Never edit anything else.
-- Run `python -m pytest -q --noconftest py/tests` before you commit. Every
+  New files there are flat and version-suffixed: `py/itmexp/name_rev1.py`,
+  `py/tests/test_name_rev1.py`, data as `name_rev1.json` or `.csv`; new
+  experiment files go in `experiments/<ID>-<name>/` with an ID from your
+  block. Don't add `conftest.py`, `pyproject.toml`, `pytest.toml`, or other
+  files that change how Python or pytest starts. Never edit anything else.
+- In `experiments/NEXT_STEPS.md` change only Status lines, and add notes
+  under your step; `experiments/LOG.md` is append-only.
+- Run `python -m pytest -q -c /dev/null --noconftest py/tests` before you
+  commit. Every
   test must pass, including the ones you didn't write. If a parity test
   fails, the fix is in your change, never in the stored results: the
   evaluator refuses to overwrite a run folder, and the guard rejects edits
@@ -98,8 +104,9 @@ git push origin HEAD:contrib/<handle>/<step-or-id>-<short-name>
 ```
 
 Never push to `main` or `best`. The `contrib-merge` workflow checks your
-branch with `main`'s own guard and tests, then fast-forwards `main` to it
-and deletes the branch. Check your run with
+branch with `main`'s guard, runs your new test files, has your model write
+its predictions, compares them with the stored MATLAB results in a job that
+never loads your code, then fast-forwards `main` and deletes the branch. Check your run with
 `gh run list --workflow contrib-merge --branch contrib/<handle>/<name> --limit 1`.
 If it fails, read the log (`gh run view <run-id> --log-failed`). If it
 says `main` moved, rebase on `origin/main` and push again; otherwise fix
@@ -116,7 +123,8 @@ three sentences.
 | Check | What it rejects |
 | --- | --- |
 | guard (contributor mode) | Files outside the contributor areas; changes to existing files in `py/itmexp/`, `py/tests/`, or `experiments/`; renames out of protected folders; symlinks; Python or pytest startup files; edited rows or out-of-block IDs in the screens table; new experiment folders outside your block; merge commits; commits without `Contributor: <handle>`; changed stored MATLAB results; restricted names. |
-| parity tests | Any change that stops the Python evaluator from reproducing the stored MATLAB results. The merge workflow runs `main`'s copies of the tests, not the branch's. |
+| new tests | Your branch's new test files must pass. |
+| parity (predict, verify) | Your model must still reproduce stock ITM (1e-9 dB) and 707 (1e-4 dB) on every row. The verdict comes from `main`'s code in a job that never checks out your branch. |
 | contrib-merge | A branch not based on the newest `main`, or pushed by someone other than the handle in its name. |
 
 ## For Nick
@@ -128,8 +136,11 @@ three sentences.
 - **Repository settings** (once): restrict updates to `main` to you and
   GitHub Actions; restrict `best` to you; under Actions > General >
   Workflow permissions, allow read and write.
-- **Limits:** the checks run from `main` and contributor code never sees a
-  write token, but contributor code does run during the tests, so a
-  collaborator set on cheating could still fool a test from inside the
-  model. Give write access only to people you trust. A pushed branch is
-  public before the restricted-name scan runs.
+- **Limits:** contributor code never sees a write token, and the parity
+  verdict comes from a job that never loads it. Still, any check that runs
+  a model can be fooled by a model written to detect the check, so the
+  checks stop honest mistakes, not a determined cheat. Give write access
+  only to people you trust. A pushed branch is public before the
+  restricted-name scan runs. Pushes the workflow makes don't start other
+  workflows, so `python-parity` doesn't run again on `main` after a merge;
+  it already ran on the same commit.
