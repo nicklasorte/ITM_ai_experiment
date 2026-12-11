@@ -8,13 +8,12 @@ name: contrib-merge
 #            harness. Also runs the branch's new test files. Read-only token.
 #   verify   main's code only (never checks out the branch): compares the
 #            predictions file with the frozen MATLAB results.
-#   merge    write token, runs no branch code: fast-forwards main to the
-#            checked commit, then deletes the branch if nobody pushed since.
 #
-# The verdict never comes from a process that ran contributor code. main
-# only moves by fast-forward, so there is no concurrency group: if two
-# branches race, the second push to main is rejected and that contributor
-# rebases and pushes again. See CONTRIBUTING.md.
+# Everything here is read-only. A push-triggered workflow runs the YAML from
+# the pushed branch, so it must never be able to write. Landing on main is
+# done by contrib-land, which runs only from main's copy of its YAML (the
+# workflow_run trigger) and pushes with a deploy key that only main's
+# workflows can read. See CONTRIBUTING.md.
 
 on:
   push:
@@ -141,29 +140,3 @@ jobs:
 
       - name: Compare with the frozen MATLAB results
         run: python -I py/itmexp/verify_predictions_rev1.py --pred "$RUNNER_TEMP/pred"
-
-  merge:
-    needs: [guard, verify]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - name: Fast-forward main to the checked commit
-        env:
-          BASE: ${{ needs.guard.outputs.base }}
-        run: |
-          git fetch origin "$TIP"
-          if [ "$(git rev-parse HEAD)" != "$BASE" ] || ! git merge-base --is-ancestor HEAD "$TIP"; then
-            echo "::error::main moved while this ran; rebase on origin/main and push the branch again"
-            exit 1
-          fi
-          git push origin "$TIP:refs/heads/main"
-
-      - name: Delete the branch if it still points at the checked commit
-        run: git push origin --force-with-lease="refs/heads/$BRANCH:$TIP" --delete "$BRANCH" || true

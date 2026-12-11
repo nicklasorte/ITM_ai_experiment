@@ -34,12 +34,14 @@ def test_verify_imports_no_model_code():
     assert "variant" not in src.replace("variant's", "").split('"""', 2)[2]
 
 
-@pytest.mark.parametrize("change", ["shift", "drop_row", "nan"])
+@pytest.mark.parametrize("change", ["shift", "shift_longterm_tail", "drop_row", "nan"])
 def test_bad_predictions_fail(pred, tmp_path, change):
     P = pd.read_csv(pred / "pred_phase2.csv")
     L = pd.read_csv(pred / "pred_longterm.csv")
     if change == "shift":
         P["v707_lb_50"] += 0.001
+    elif change == "shift_longterm_tail":
+        L["v707_lb_99_99"] += 0.001  # a tail the composite doesn't use
     elif change == "drop_row":
         P = P.iloc[1:]
     else:

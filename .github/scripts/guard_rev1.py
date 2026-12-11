@@ -47,7 +47,7 @@ CONTRIB_TABLES = ("results/results.tsv", "results/python_screens_rev1.tsv")
 
 # Contributors (CONTRIBUTING.md) work only here. Existing files in the
 # add-only areas can't change; experiments/ files can be added only in a
-# numbered folder inside the handle's ID block, or in batches/ or proposals/.
+# numbered folder inside the handle's ID block, or as .md in proposals/.
 CONTRIB_ALLOWED = ("py/variant/", "py/itmexp/", "py/tests/", "experiments/",
                    "results/python_screens_rev1.tsv")
 CONTRIB_ADD_ONLY = ("py/itmexp/", "py/tests/", "experiments/")
@@ -260,11 +260,13 @@ def contrib_problems(base, head, handle, blocks):
             if m and len(parts) >= 3:
                 if not first <= int(m.group(1)) <= last:
                     probs.append(f"{path}: experiment ID outside {handle}'s block {first}-{last}")
-            elif top in ("batches", "proposals") and len(parts) == 3 and path.endswith(".md"):
+            elif top == "proposals" and len(parts) == 3 and path.endswith(".md"):
                 pass
             else:
+                # batches/ holds plans Nick's worker agents run as written, so
+                # contributors propose in proposals/ instead (program.md).
                 probs.append(f"{path}: new experiments go in a folder named <ID>-<name> from your block; "
-                             "batches/ and proposals/ take .md files")
+                             "plans go in proposals/ as .md files")
     old = tsv_lines(base, CONTRIB_SCREENS)
     new = tsv_lines(head, CONTRIB_SCREENS)
     if old and new[: len(old)] != old:
