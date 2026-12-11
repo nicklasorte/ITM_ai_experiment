@@ -1775,3 +1775,4 @@ appended row 1804 to results/results.tsv
 
 - Independent reviewer: every number reproduced; B40 outcome (Unresolved) and population confirmed; own Vogler implementation within 4.6e-14 dB on 20 rows.
 - Fixed: B41 label comparison (8 cells "not determined" became "within"; F1); B41 long-term bullet (F4); B40 reading no longer applies the Agree-only rewording and scopes to 980 rows (F2, F3); a bug in vogler_three_screen_rev1's cancellation refusal (error message formatting) found by a new test (F6), 8 of 8 tests pass, error path only. Disclosed: 90 % can't over-cover (F5); no committed log of the failing first runs (F7).
+- 2026-12-10: live test of the contributor pipeline (contrib-merge); not meant to land.
