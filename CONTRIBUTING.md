@@ -152,8 +152,14 @@ three sentences.
   1. Create an SSH key pair. Add the public key as a deploy key with write
      access (Settings > Deploy keys).
   1. Create an environment named `land` (Settings > Environments), limit
-     its deployment branches to `main`, and add the private key as the
-     secret `LAND_DEPLOY_KEY`.
+     its deployment branches to the branch `main`, and add two secrets:
+     the private key as `LAND_DEPLOY_KEY`, and the restricted terms as
+     `RESTRICTED_TERMS`.
+  1. Delete the repository-level `RESTRICTED_TERMS` secret. Any branch's
+     own workflow can read repository secrets, so with collaborators the
+     terms must live only in `land`. Branch runs then skip the
+     restricted-name scan with a warning; `contrib-land` still runs it
+     before anything lands.
   1. Add a ruleset on `main` that restricts updates, with only you and
      deploy keys allowed to bypass. Don't add GitHub Actions: any branch's
      own workflow could then write to `main`.

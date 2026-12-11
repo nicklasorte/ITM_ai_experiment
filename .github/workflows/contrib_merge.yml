@@ -62,9 +62,11 @@ jobs:
             exit 1
           fi
 
+      # No secrets here: this file runs from the pushed branch, so anything
+      # it could read, a branch could print. The restricted-name scan runs
+      # in contrib-land, which reads the terms from the "land" environment.
       - name: Guard (main's script, contributor mode)
         env:
-          RESTRICTED_TERMS: ${{ secrets.RESTRICTED_TERMS }}
           BASE: ${{ steps.base.outputs.base }}
         run: |
           python3 -I trusted/.github/scripts/guard_rev1.py --root work \

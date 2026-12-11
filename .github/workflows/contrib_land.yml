@@ -9,9 +9,11 @@ name: contrib-land
 # environment, which only main may use. No branch code runs here.
 #
 # Needs (see CONTRIBUTING.md, "For Nick"): an environment named "land"
-# limited to the main branch, holding the secret LAND_DEPLOY_KEY (the private
-# half of a deploy key with write access); and a ruleset on main that lets
-# only Nick and deploy keys update it. Until then this fails closed.
+# limited to the main branch, holding the secrets LAND_DEPLOY_KEY (the
+# private half of a deploy key with write access) and RESTRICTED_TERMS; and
+# a ruleset on main that lets only Nick and deploy keys update it. Until
+# then this fails closed. Only the pusher can trigger a landing: a re-run by
+# someone else doesn't land.
 
 on:
   workflow_run:
@@ -27,7 +29,8 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      startsWith(github.event.workflow_run.head_branch, 'contrib/')
+      startsWith(github.event.workflow_run.head_branch, 'contrib/') &&
+      github.event.workflow_run.triggering_actor.login == github.event.workflow_run.actor.login
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: land
@@ -69,6 +72,7 @@ jobs:
         env:
           RESTRICTED_TERMS: ${{ secrets.RESTRICTED_TERMS }}
         run: |
+          if [ -z "$RESTRICTED_TERMS" ]; then echo "::error::RESTRICTED_TERMS isn't set in the land environment"; exit 1; fi
           base="$(git -C trusted rev-parse HEAD)"
           echo "BASE=$base" >> "$GITHUB_ENV"
           python3 -I trusted/.github/scripts/guard_rev1.py --root work \

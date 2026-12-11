@@ -230,7 +230,9 @@ def contrib_problems(base, head, handle, blocks):
     first, last = blocks[handle]
     for status, path, mode in raw_changes(base, head):
         name = path.rsplit("/", 1)[-1]
-        if not path.startswith(CONTRIB_ALLOWED):
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in path):
+            probs.append(f"{path!r}: control characters in file names aren't allowed")
+        elif not path.startswith(CONTRIB_ALLOWED):
             probs.append(f"{path}: outside the contributor folders")
         elif name in FORBIDDEN_NAMES or name.endswith(".pth"):
             probs.append(f"{path}: this file name changes how Python or pytest starts")
