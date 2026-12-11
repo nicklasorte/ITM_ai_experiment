@@ -22,4 +22,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r py/requirements.txt
-      - run: python -m pytest -q py/tests
+      - run: python -m pytest -q -c /dev/null --noconftest -p no:cacheprovider py/tests

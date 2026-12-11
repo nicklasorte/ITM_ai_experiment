@@ -42,8 +42,11 @@ and `itm_variant/itm_p2p_core_exp.m`.
 
 **Done when:** a new test reproduces the stored predictions of
 `experiments/708-deygout-isolated-clutter-at-r` and
-`experiments/R03-delta-bullington-clutter-at-r` to 1e-4 dB per row (read
-each run's `cfg` from its `metrics.json`).
+`experiments/R03-delta-bullington-clutter-at-r` to 1e-4 dB per row. Take
+each run's switch values from the `cfg` in its `metrics.json`: map the keys
+that `DEFAULT_CFG` has, and check that every other key holds its default
+(see `itm_variant/params_exp.m`); the variant rejects unknown keys on
+purpose.
 
 ## Step 3: Port the constrained recalibration
 

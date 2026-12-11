@@ -1,8 +1,8 @@
 """Parity: the Python paired bootstrap against stored MATLAB results.
 
 Point gains are exact and always checked. The full check (2000 draws, about
-4 minutes) reproduces every printed number of the MATLAB file, which shows
-the draws match MATLAB's bit for bit; run it with ITMEXP_SLOW=1.
+7 minutes) reproduces every number the MATLAB file prints (2 decimals);
+run it with ITMEXP_SLOW=1. A 20-draw result is pinned to 1e-12 in CI.
 """
 import os
 import re
@@ -46,3 +46,17 @@ def test_draws_match_matlab():
            [f["lo99"], f["lo995"], s["lo99"], s["lo995"]]]
     for g_row, w_row in zip(got, want):
         assert [round(x, 2) + 0.0 for x in g_row] == [x + 0.0 for x in w_row]
+
+
+def test_twenty_draws_pinned():
+    """Pins a 20-draw result to 1e-12, recorded when the 2000-draw run matched
+    MATLAB. Catches changes to the resampler, the draws, or the percentiles."""
+    import json
+    ref = json.loads((ROOT / "py/tests/paired_reference_rev1.json").read_text())
+    G = PG.paired_gain(ref["new"], ref["best"], n=ref["n"], seed=ref["seed"], write=False)
+    for part in ("full", "screened"):
+        for k, v in ref[part].items():
+            if isinstance(v, bool):
+                assert G[part][k] == v, (part, k)
+            else:
+                assert abs(G[part][k] - v) <= 1e-12, (part, k, G[part][k], v)

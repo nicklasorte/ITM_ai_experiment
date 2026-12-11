@@ -30,6 +30,12 @@ from . import settings_rev1 as S
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def matlab_round(x, step):
+    """step * round(x / step) with MATLAB's round(): halves go away from zero.
+    Python's round() sends halves to the even neighbor instead."""
+    return step * float(np.sign(x) * np.floor(abs(x) / step + 0.5))
+
+
 def discretize(x, edges):
     """MATLAB discretize: bin i holds edges[i] <= x < edges[i+1]; the last bin
     also holds its right edge. Values outside the edges are an error here,
@@ -204,8 +210,7 @@ def score(p2, lt, predcol, round_step=0.0, screen=True):
         }
 
     if round_step > 0:
-        # MATLAB round() rounds halves away from zero; Python's round() doesn't.
-        rnd = lambda x: round_step * float(np.sign(x) * np.floor(abs(x) / round_step + 0.5))
+        rnd = lambda x: matlab_round(x, round_step)
         R["composite"] = rnd(R["composite"])
         R["p2"]["cell"] = rnd(R["p2"]["cell"])
         R["lt"]["level"] = rnd(R["lt"]["level"])

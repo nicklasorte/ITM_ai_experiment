@@ -10,7 +10,7 @@ Claude's cloud sessions. Install with `pip install -r py/requirements.txt`.
 | --- | --- | --- |
 | `py/itmexp/` | The harness: settings, scorer, evaluator driver, paired bootstrap. Ports of `eval/`. | Add-only: new files are fine; existing files change only with Nick's approval. |
 | `py/variant/` | The model: stock ITM core, multi-edge diffraction, P.2108 clutter, and the switches that assemble them. Port of `itm_variant/`. | Contributors. |
-| `py/tests/` | Parity tests against the stored MATLAB results. | Add-only. |
+| `py/tests/` | Parity tests against the stored MATLAB results, and `reference_runs_rev1.sha256`, which freezes those results. | Add-only. |
 
 ## Commands
 
@@ -22,10 +22,11 @@ python3 py/itmexp/run_eval_rev1.py --tag 3001-short-name --cfg 707
 python3 py/itmexp/run_eval_rev1.py --tag 3002-my-idea --cfg my_switches.json
 # Check stock ITM is unchanged (max difference 1e-9 dB)
 python3 py/itmexp/run_eval_rev1.py --tag 3000-parity --parity
+# The evaluator never overwrites a folder: each run needs a new ID from your block.
 # Paired bootstrap of one run against another (about 1 minute)
 python3 py/itmexp/paired_gain_rev1.py 3002-my-idea 707r-rescore-screen36
-# All parity tests (about 20 seconds)
-python -m pytest -q py/tests
+# All parity tests (about 30 seconds)
+python -m pytest -q --noconftest py/tests
 ```
 
 A full evaluation takes about 12 seconds for 707 and 4 seconds for stock
@@ -42,7 +43,7 @@ Checked on 2026-12-10 against stored MATLAB results (R2025b, matlab_itm
 | Stock ITM, every row | `000-baseline` (16,805 Phase 2 rows, 548 long-term rows at 9 time percentages) | 6.8e-13 dB |
 | 707, every row | `2800-707-parity` | 2.0e-5 dB |
 | 707 composite | `2800-707-parity` | 1.3e-7 dB |
-| Paired bootstrap, 2000 draws | `2903-cal707-time` vs `707r-rescore-screen36` | Every printed number identical (same random draws as MATLAB) |
+| Paired bootstrap, 2000 draws | `2903-cal707-time` vs `707r-rescore-screen36` | Every number MATLAB prints (2 decimals) identical |
 
 Why 707 differs at 1e-5 dB: its delta-Bullington term runs stock ITM on a
 straight smooth-earth profile, where the terrain irregularity `delta_h`

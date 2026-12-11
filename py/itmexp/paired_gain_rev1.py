@@ -8,9 +8,11 @@ full and the screened composite. pass = the interval's lower end is above 0.
 
 Random draws: numpy's legacy Mersenne Twister seeded like MATLAB's
 rng(seed, 'twister'), with randi(n) taken as ceil(rand * n). The point gain
-is exact; whether the draws match MATLAB's bit for bit is checked in
-py/tests/test_paired_parity_rev1.py, which otherwise requires agreement within
-Monte Carlo noise.
+is exact. With 2000 draws, every number MATLAB printed (2 decimals) is
+reproduced (py/tests/test_paired_parity_rev1.py, slow test), which indicates
+the same draws but doesn't prove it beyond 2 decimals. A fast test pins a
+20-draw result to 1e-12 so that changes to the resampler or the percentiles
+are caught.
 
 Usage, from the repository root:
     python3 py/itmexp/paired_gain_rev1.py <new tag> <best tag> [--n 500] [--seed 1]

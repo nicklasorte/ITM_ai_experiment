@@ -83,7 +83,8 @@ def run_rows(T, profiles, percentages, cfg, phase2):
         h, sp = profiles.get(r.path_id)
         row = {"set": r.set, "siting": r.siting} if phase2 else {"set": "", "siting": ""}
         out[i] = V.run_row(h, sp, r.htx_m, r.hrx_m, r.f_mhz, int(r.climate), r.N_0, int(r.pol),
-                           percentages, cfg, row)
+                           percentages, cfg, row, epsilon=S.EPSILON, sigma=S.SIGMA,
+                           confidence=S.CONFIDENCE, mdvar=S.MDVAR)
     return out
 
 
@@ -121,6 +122,10 @@ def main(argv=None):
     ap.add_argument("--parity", action="store_true", help="require stock parity (max diff <= 1e-9 dB)")
     a = ap.parse_args(argv)
 
+    out = ROOT / "experiments" / a.tag
+    if out.exists():
+        raise SystemExit(f"experiments/{a.tag} already exists. Stored runs are never overwritten; "
+                         "use a new ID from your block.")
     t0 = time.time()
     split = check_splits()
     cfg = load_cfg(a.cfg)
@@ -148,8 +153,7 @@ def main(argv=None):
     A = score(P2, LT, "var", round_step=0.1)
     B = score(P2, LT, "itm", round_step=0.1)
 
-    out = ROOT / "experiments" / a.tag
-    out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True)
     P2[["link_id", "path_id", "set", "f_mhz", "censored", "meas_lb_db", "itm_lb_50", "var_lb_50"]].to_csv(
         out / "predictions_phase2.csv", index=False, float_format="%.15g")
     keep = ["link_id", "path_id", "fold", "f_mhz", "d_km"] + [f"{p}_lb_{t}" for p in ("meas", "itm", "var") for t in S.P_TAGS]
